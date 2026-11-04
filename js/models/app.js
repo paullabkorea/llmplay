@@ -2,11 +2,22 @@
 // 데모 1(다이얼 판과 점수 곡선), 데모 2(가격 그래프), 데모 3(성능·속도),
 // 데모 4(작업에 맞는 모델 고르기)를 그린다.
 //
-// 모델 가격·성능·작업 데이터는 data.js에서 관리한다.
+// 모델 가격·성능·작업 데이터는 data.js, 비용·추천 계산은 logic.js에서 관리한다.
 
 import { $, el } from '../utils.js';
 import { initConcepts } from '../ui/concepts.js';
-import { MODELS, TASKS, USD_TO_KRW } from './data.js';
+import { MODELS, TASKS, USD_TO_KRW, SOURCE } from './data.js';
+import { costPer1000, recommend, summarize, times, formatPrice, josa } from './logic.js';
+
+/* ── 문구 속 숫자 채우기 ── */
+
+// HTML의 <span data-fill="키">에 data.js에서 계산한 값을 넣는다.
+// 가격이나 점수가 바뀌어도 HTML 문구를 따로 고칠 필요가 없다.
+const FILL = { ...summarize(MODELS), checked: SOURCE.checked, indexVersion: SOURCE.indexVersion };
+document.querySelectorAll('[data-fill]').forEach((node) => {
+  const value = FILL[node.dataset.fill];
+  if (value !== undefined) node.textContent = value;
+});
 
 /* ── 공통: 세로 막대 그래프 ── */
 
@@ -250,12 +261,12 @@ function selectSizeModel(index) {
   const p = el('p');
   if (index === 0) {
     p.innerHTML =
-      `<strong>${m.name}</strong>가 기준이에요. 다이얼이 가장 적어서 점수는 낮지만 ` +
+      `<strong>${m.name}</strong>${josa(m.name, '이', '가')} 기준이에요. 다이얼이 가장 적어서 점수는 낮지만 ` +
       `가장 빠르고 저렴하죠. 더 큰 모델을 눌러 다이얼 수와 점수가 어떻게 변하는지 보세요.`;
   } else {
-    const ratio = (Math.round((m.perf / base.perf) * 10) / 10).toLocaleString('ko-KR');
+    const ratio = times(m.perf / base.perf);
     const prev = MODELS[index - 1];
-    // 다이얼을 늘렸는데 점수가 오히려 낮아지는 경우도 있다(예: Fable 5 < Opus 5).
+    // 다이얼을 늘렸는데 점수가 오히려 낮아지는 경우도 있다(예: Fable 5.1 < Opus 5.5).
     const tail =
       m.perf > prev.perf
         ? '다이얼과 학습을 늘릴수록 성능은 오르지만, 갈수록 조금씩만 올라요.'
@@ -263,7 +274,7 @@ function selectSizeModel(index) {
           '크기만으로 성능이 정해지는 건 아니에요.';
     p.innerHTML =
       `다이얼은 <strong>${m.mult}</strong>로 늘었는데 점수는 ${base.perf}점에서 ` +
-      `${m.perf}점, <strong>${ratio}배</strong>예요. ${tail}`;
+      `${m.perf}점, <strong>${ratio}</strong>예요. ${tail}`;
   }
   sizeVerdict.appendChild(p);
 }
@@ -283,14 +294,14 @@ renderBarChart(
   $('#chart-input'),
   MODELS.map((m) => ({ label: m.name, value: m.input })),
   Math.max(...MODELS.map((m) => m.input)),
-  (v) => `$${v}`,
+  formatPrice,
 );
 
 renderBarChart(
   $('#chart-output'),
   MODELS.map((m) => ({ label: m.name, value: m.output })),
   Math.max(...MODELS.map((m) => m.output)),
-  (v) => `$${v}`,
+  formatPrice,
 );
 
 /* ── 데모 3: 성능 그래프 + 속도 목록 ── */
@@ -302,12 +313,13 @@ renderBarChart(
   (v) => `${v}점`,
 );
 
-// 상대 속도 경주: 모든 모델이 동시에 출발해 같은 시간 동안 토큰을 만든다.
+// 속도 경주: 모든 모델이 동시에 출발해 '1초' 동안 토큰을 만든다. 실제로 잰
+// 초당 토큰 수(tps)를 눈으로 따라갈 수 있게 RACE_MS 동안 느리게 재생한다.
 // 빠른 모델의 막대가 눈에 띄게 앞서 나가고, 끝나면 그대로 비교 막대그래프가 된다.
 const raceList = $('#race-list');
 const raceReplay = $('#race-replay');
 const RACE_MS = 2600;
-const RACE_MAX = Math.max(...MODELS.map((m) => m.raceTokens));
+const RACE_MAX = Math.max(...MODELS.map((m) => m.tps));
 let raceToken = 0; // 재시작 시 이전 경주를 멈추는 표식
 
 const raceRows = MODELS.map((m) => {
@@ -335,7 +347,7 @@ function runRace() {
     if (token !== raceToken) return;
     const t = Math.min(1, (now - start) / RACE_MS);
     raceRows.forEach(({ m, fill, count }) => {
-      const made = m.raceTokens * t;
+      const made = m.tps * t;
       fill.style.width = `${(made / RACE_MAX) * 100}%`;
       count.textContent = `${Math.round(made)}토큰`;
     });
@@ -366,11 +378,6 @@ const taskDesc = $('#task-desc');
 const modelCards = $('#model-cards');
 const pickVerdict = $('#pick-verdict');
 
-/** 작업 1,000회에 드는 비용(달러) */
-function costPer1000(model, task) {
-  return ((task.inTok * model.input + task.outTok * model.output) / 1_000_000) * 1000;
-}
-
 function formatUsd(usd) {
   const rounded = usd >= 100 ? Math.round(usd) : Math.round(usd * 10) / 10;
   return `${rounded.toLocaleString('ko-KR')}달러`;
@@ -396,8 +403,7 @@ function selectTask(index) {
   taskDesc.textContent = task.desc;
 
   // 성능이 충분한 모델 중 가장 저렴한 모델이 추천
-  const capable = MODELS.filter((m) => m.perf >= task.need);
-  const reco = capable.reduce((a, b) => (costPer1000(a, task) <= costPer1000(b, task) ? a : b));
+  const reco = recommend(MODELS, task);
 
   modelCards.replaceChildren();
   MODELS.forEach((m) => {
@@ -427,7 +433,7 @@ function selectTask(index) {
     modelCards.appendChild(card);
   });
 
-  const priciest = MODELS[MODELS.length - 1];
+  const priciest = MODELS.reduce((a, b) => (a.input >= b.input ? a : b));
   const recoCost = costPer1000(reco, task);
   const priciestCost = costPer1000(priciest, task);
 
@@ -439,10 +445,16 @@ function selectTask(index) {
       `이럴 때는 비싸고 느려도 큰 모델을 쓰는 게 결과적으로 이득이에요.`;
   } else {
     const savePct = Math.round((1 - recoCost / priciestCost) * 100);
+    const faster = reco.tps > priciest.tps ? ', 답도 더 빨리 받아요' : '';
     p.innerHTML =
-      `이 작업은 <strong>${reco.name}</strong>이면 충분해요. ` +
-      `가장 큰 모델(${priciest.name}) 대신 쓰면 비용을 <strong>약 ${savePct}%</strong> 아끼고, ` +
-      `답도 더 빨리 받아요.`;
+      `이 작업은 <strong>${reco.name}</strong>${josa(reco.name, '이면', '면')} 충분해요. ` +
+      `가장 비싼 모델(${priciest.name}) 대신 쓰면 비용을 <strong>약 ${savePct}%</strong> 아끼고${faster}.`;
+    // 가장 비싼 모델이 점수표에선 모자란 경우: 점수표 하나를 맹신하지 않도록 덧붙인다
+    if (priciest.perf < task.need) {
+      p.innerHTML +=
+        ` 가장 비싼 ${priciest.name}${josa(priciest.name, '은', '는')} 이 점수표에선 오히려 점수가 모자라요. ` +
+        `점수표는 정해진 시험 묶음의 결과일 뿐이라, 중요한 일은 내 작업으로 직접 비교해 보는 게 가장 정확해요.`;
+    }
   }
   pickVerdict.appendChild(p);
 }

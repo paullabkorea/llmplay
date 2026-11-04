@@ -108,6 +108,8 @@
   right: 0;
   bottom: 0;
   height: 0;
+  /* 100배 차이 나는 가장 싼 모델의 막대도 바닥에 보이게 */
+  min-height: 3px;
   background: var(--accent);
   border-radius: 8px;
   transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
@@ -373,6 +375,17 @@
   color: var(--text-dim);
   padding-left: 16px;
   position: relative;
+}
+
+/* ── 직접 찾아보기: 출처 상자와 같은 모양, 바로 아래 출처와는 붙여 둔다 ── */
+.explore p {
+  font-size: 0.94rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+.explore + .sources {
+  margin-top: 20px;
 }
 
 .sources li::before {
