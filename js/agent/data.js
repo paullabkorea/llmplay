@@ -213,7 +213,8 @@ export const AGENT_LOOP = {
 
 /**
  * 바퀴마다 모델에게 보내는 묶음의 크기. 묶음은 늘 처음부터 지금까지 전부다.
- * 돌려주는 값: { sent: [바퀴마다 보낸 토큰], totalSent, written(모델이 직접 쓴 토큰 합) }
+ * 돌려주는 값: { sent: [바퀴마다 보낸 토큰], totalSent, written(모델이 호출문과 마지막 답으로 쓴 토큰 합) }
+ * written에는 화면의 '속으로:' 생각이 들어 있지 않다(평결도 "호출문과 답으로 쓴 글"이라고 부른다).
  */
 export function loopTokens(loop = AGENT_LOOP) {
   let bundle = loop.base.reduce((a, b) => a + b.tokens, 0);

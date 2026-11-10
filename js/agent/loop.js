@@ -138,7 +138,7 @@ export function initAgentLoop() {
     if (finished) {
       verdict.hidden = false;
       verdict.innerHTML =
-        `${total}바퀴 동안 모델이 직접 쓴 글은 <strong>${tokensText(written)}</strong>쯤인데, ` +
+        `${total}바퀴 동안 모델이 호출문과 답으로 쓴 글은 <strong>${tokensText(written)}</strong>쯤인데, ` +
         `모델이 읽은 묶음은 모두 합쳐 <strong>${tokensText(totalSent)}</strong>이에요. ` +
         '바퀴를 돌 때마다 <strong>묶음 전체를 처음부터 다시 보내기</strong> 때문이에요. ' +
         '그래서 오래 걸리는 일을 맡길수록 토큰을 많이 쓰고, 앱에서는 사용량 한도가 빨리 차요.';

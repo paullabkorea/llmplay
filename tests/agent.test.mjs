@@ -140,6 +140,11 @@ for (const row of THEN_NOW) {
   for (let i = 1; i < sent.length; i++) assert.ok(sent[i] > sent[i - 1], `${i + 1}바퀴: 묶음이 커지지 않음`);
   assert.equal(totalSent, sent.reduce((a, b) => a + b, 0));
   assert.ok(totalSent > 50 * written, '읽은 양이 쓴 양보다 훨씬 크다는 평결이 맞지 않음');
+  // written은 호출문과 마지막 답만 센다. '① 모델이 쓴 글' 칸에 함께 보이는 '속으로:' 생각은 들어 있지 않으니
+  // 평결이 "모델이 직접 쓴 글"이라고 부르면 화면과 어긋난다(2차 검토 지적 6).
+  const loopSrc = readFileSync(new URL('../js/agent/loop.js', import.meta.url), 'utf8');
+  assert.ok(!loopSrc.includes('모델이 직접 쓴 글은'), "loop.js 평결: '모델이 직접 쓴 글'은 화면의 '속으로' 생각까지 든 것으로 읽힘");
+  assert.ok(loopSrc.includes('호출문과 답으로 쓴 글은'), "loop.js 평결: 센 것이 호출문과 답이라는 말이 없음");
   // HTML에 미리 적은 첫 묶음 크기가 데이터와 같아야 한다(스크립트가 돌기 전 화면)
   const html = readFileSync(new URL('../agent.html', import.meta.url), 'utf8');
   assert.ok(html.includes(`id="loop-sent">${sent[0].toLocaleString('ko-KR')}토큰<`), 'agent.html의 첫 묶음 토큰 수가 데이터와 다름');
