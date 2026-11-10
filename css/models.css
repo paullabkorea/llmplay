@@ -8,6 +8,7 @@
 
 .price-sim,
 .perf-sim,
+.effort-sim,
 .pick-sim {
   margin-top: 72px;
 }
@@ -83,6 +84,24 @@
   align-items: end;
   /* 가장 높은 막대 위의 값 라벨이 들어갈 자리 */
   padding-top: 26px;
+}
+
+/* 노력 다섯 단계를 한 줄에 */
+.col-chart-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.effort-sim .variant-row {
+  margin-bottom: 0;
+}
+
+/* 평결 아래 '눈여겨볼 점' 한 줄은 본문 글자 크기로 */
+#effort-cross {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 0.94rem;
+  color: var(--text);
 }
 
 .col-item {

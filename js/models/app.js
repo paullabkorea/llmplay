@@ -1,19 +1,22 @@
 // models/app.js — '모델의 비밀' 페이지 시작점.
 // 데모 1(다이얼 판과 점수 곡선), 데모 2(가격 그래프), 데모 3(성능·속도),
-// 데모 4(작업에 맞는 모델 고르기)를 그린다.
+// 데모 4(노력 단계별 점수와 토큰), 데모 5(작업에 맞는 모델 고르기)를 그린다.
 //
-// 모델 가격·성능·작업 데이터는 data.js, 비용·추천 계산은 logic.js에서 관리한다.
+// 모델 가격·성능·노력·작업 데이터는 data.js, 비용·추천 계산은 logic.js에서 관리한다.
 
 import { $, el } from '../utils.js';
 import { initConcepts } from '../ui/concepts.js';
-import { MODELS, TASKS, USD_TO_KRW, SOURCE } from './data.js';
-import { costPer1000, recommend, summarize, times, formatPrice, josa } from './logic.js';
+import { MODELS, TASKS, USD_TO_KRW, SOURCE, PREVIOUS_TOP, EFFORT, EFFORT_LEVELS } from './data.js';
+import {
+  costPer1000, recommend, summarize, times, formatPrice, josa,
+  formatTokensM, effortSummary, effortCrossover,
+} from './logic.js';
 
 /* ── 문구 속 숫자 채우기 ── */
 
 // HTML의 <span data-fill="키">에 data.js에서 계산한 값을 넣는다.
 // 가격이나 점수가 바뀌어도 HTML 문구를 따로 고칠 필요가 없다.
-const FILL = { ...summarize(MODELS), checked: SOURCE.checked, indexVersion: SOURCE.indexVersion };
+const FILL = { ...summarize(MODELS, PREVIOUS_TOP), checked: SOURCE.checked, indexVersion: SOURCE.indexVersion };
 document.querySelectorAll('[data-fill]').forEach((node) => {
   const value = FILL[node.dataset.fill];
   if (value !== undefined) node.textContent = value;
@@ -266,7 +269,7 @@ function selectSizeModel(index) {
   } else {
     const ratio = times(m.perf / base.perf);
     const prev = MODELS[index - 1];
-    // 다이얼을 늘렸는데 점수가 오히려 낮아지는 경우도 있다(예: Fable 5.1 < Opus 5.5).
+    // 다이얼을 늘렸는데 점수가 오히려 낮아지는 경우도 있다(한 세대 전: Fable 5.1 < Opus 5.5).
     const tail =
       m.perf > prev.perf
         ? '다이얼과 학습을 늘릴수록 성능은 오르지만, 갈수록 조금씩만 올라요.'
@@ -371,7 +374,91 @@ if ('IntersectionObserver' in window) {
   runRace();
 }
 
-/* ── 데모 4: 작업에 맞는 모델 고르기 ── */
+/* ── 데모 4: 같은 모델도 노력에 따라 달라진다 ── */
+
+const effortRow = $('#effort-row');
+const effortVerdict = $('#effort-verdict');
+const effortCross = $('#effort-cross');
+// 토큰 막대는 모델을 바꿔도 같은 눈금을 써서 모델끼리도 견줄 수 있게 한다
+const EFFORT_TOKEN_MAX = Math.max(...Object.values(EFFORT).flatMap((e) => e.tokensM));
+
+/** 막대 위 짧은 표시: 21.3 → '2,130만', 335 → '3.35억' */
+function shortTokens(tokensM) {
+  if (tokensM >= 100) return `${Math.round(tokensM) / 100}억`;
+  return `${Math.round(tokensM * 100).toLocaleString('ko-KR')}만`;
+}
+
+function roundUsd(usd) {
+  const step = usd >= 1000 ? 50 : 10;
+  return `약 ${(Math.round(usd / step) * step).toLocaleString('ko-KR')}달러`;
+}
+
+function selectEffortModel(index) {
+  const m = MODELS[index];
+  const effort = EFFORT[m.name];
+
+  [...effortRow.children].forEach((btn, i) => {
+    btn.classList.toggle('active', i === index);
+    btn.setAttribute('aria-pressed', String(i === index));
+  });
+
+  renderBarChart(
+    $('#chart-effort-perf'),
+    EFFORT_LEVELS.map((label, i) => ({ label, value: effort.perf[i] })),
+    100,
+    (v) => `${v}점`,
+  );
+  renderBarChart(
+    $('#chart-effort-tokens'),
+    EFFORT_LEVELS.map((label, i) => ({ label, value: effort.tokensM[i] })),
+    EFFORT_TOKEN_MAX,
+    shortTokens,
+  );
+
+  const s = effortSummary(effort);
+  const first = EFFORT_LEVELS[0];
+  const last = EFFORT_LEVELS[EFFORT_LEVELS.length - 1];
+  effortVerdict.replaceChildren();
+  const p = el('p');
+  p.innerHTML =
+    `<strong>${m.name}</strong>의 노력을 '${first}'에서 '${last}'${josa(last, '으로', '로')} 올리면 점수는 ${s.lowPerf}점에서 ` +
+    `${s.maxPerf}점으로 <strong>${s.gain}점</strong> 올라요. 그 대신 시험을 푸는 동안 만든 토큰은 ` +
+    `${formatTokensM(effort.tokensM[0])} 개에서 ${formatTokensM(effort.tokensM[effort.tokensM.length - 1])} 개로 ` +
+    `<strong>${times(s.tokenRatio)}</strong>가 돼요. 그만큼 더 오래 걸리고 더 비싸요.`;
+  effortVerdict.appendChild(p);
+}
+
+MODELS.forEach((m, i) => {
+  const btn = el('button', 'variant-btn', m.name);
+  btn.type = 'button';
+  btn.addEventListener('click', () => selectEffortModel(i));
+  effortRow.appendChild(btn);
+});
+
+// 처음에는 노력에 따른 차이가 가장 큰 모델을 보여 준다
+const widestEffort = MODELS.reduce((best, m, i) =>
+  (effortSummary(EFFORT[m.name]).gain > effortSummary(EFFORT[MODELS[best].name]).gain ? i : best), 0);
+selectEffortModel(widestEffort);
+
+// 큰 모델을 가볍게 쓴 것과 작은 모델을 끝까지 밀어붙인 것의 점수가 비슷할 때, 값을 견준 한 줄
+const cross = effortCrossover(MODELS, EFFORT);
+if (cross) {
+  const first = EFFORT_LEVELS[0];
+  const last = EFFORT_LEVELS[EFFORT_LEVELS.length - 1];
+  const cheaperBig = cross.bigCost < cross.smallCost;
+  effortCross.innerHTML =
+    `눈여겨볼 점: <strong>${cross.big.name}</strong>${josa(cross.big.name, '을', '를')} '${first}'${josa(first, '으로', '로')} 쓰면 ${cross.bigPerf}점이에요. ` +
+    `<strong>${cross.small.name}</strong>${josa(cross.small.name, '을', '를')} '${last}'${josa(last, '으로', '로')} 올린 ${cross.smallPerf}점과 비슷한데, ` +
+    `시험 전체에 쓴 출력 토큰 값은 ${roundUsd(cross.bigCost)}와 ${roundUsd(cross.smallCost)}예요. ` +
+    (cheaperBig
+      ? '큰 모델을 가볍게 쓰는 쪽이, 작은 모델을 끝까지 밀어붙이는 쪽보다 쌀 때도 있어요. '
+      : '점수가 비슷해도 드는 값은 이렇게 달라요. ') +
+    `그래서 고를 것은 모델 하나가 아니라 <strong>모델과 노력의 조합</strong>이에요.`;
+} else {
+  effortCross.hidden = true;
+}
+
+/* ── 데모 5: 작업에 맞는 모델 고르기 ── */
 
 const taskRow = $('#task-row');
 const taskDesc = $('#task-desc');

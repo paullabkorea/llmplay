@@ -104,11 +104,11 @@
     <!-- ───────── 데모 2: 가격 비교 ───────── -->
     <section class="sim price-sim" aria-label="모델별 가격 비교">
       <div class="demo-head">
-        <h2 class="demo-title">데모 2 · 같은 100만 토큰, 가격은 최대 <span data-fill="priceRatio">100배</span></h2>
+        <h2 class="demo-title">데모 2 · 같은 100만 토큰, 가격은 최대 <span data-fill="priceRatio">80배</span></h2>
         <p class="demo-sub">
           AI 회사는 글자 수 대신 <a href="tokens.html">토큰</a> 수로 요금을 매겨요.
           같은 회사의 모델인데도 어떤 모델이냐에 따라 100만 토큰당 가격이
-          <span data-fill="priceRatio">100배</span>까지 벌어져요.
+          <span data-fill="priceRatio">80배</span>까지 벌어져요.
         </p>
       </div>
 
@@ -138,9 +138,9 @@
       <div class="demo-head">
         <h2 class="demo-title">데모 3 · 성능과 속도는 얼마나 다를까?</h2>
         <p class="demo-sub">
-          가격이 <span data-fill="priceRatio">100배</span> 벌어져도 성능은 그만큼 벌어지지 않아요.
+          가격이 <span data-fill="priceRatio">80배</span> 벌어져도 성능은 그만큼 벌어지지 않아요.
           종합 성능 지수는 <span data-fill="perfLow">36점</span>에서
-          <span data-fill="perfHigh">59점</span>, <span data-fill="perfRatio">1.6배</span> 차이예요.
+          <span data-fill="perfHigh">65점</span>, <span data-fill="perfRatio">1.8배</span> 차이예요.
           대신 작은 모델일수록 답이 훨씬 빨리 나와요.
         </p>
       </div>
@@ -164,16 +164,55 @@
         성능 지수와 속도는 <a href="https://artificialanalysis.ai/ko" target="_blank" rel="noopener">Artificial Analysis</a>에서
         가져왔어요. 여러 회사의 AI 모델을 같은 시험으로 채점하고 속도와 가격을 재서 비교하는
         독립 사이트예요. 점수는 Intelligence Index <span data-fill="indexVersion">v5.0.1</span>에서 각 모델의
-        가장 높은 추론 설정 기준이에요. 가장 비싼 <span data-fill="priciest">Fable 5.1</span>이 1등이 아닌 게 눈에 띄죠?
-        과제 종류와 측정 환경에 따라 순위는 달라질 수 있어요. 지수의 버전이 바뀌면 시험 문제도 바뀌어서
+        가장 높은 노력 설정(최대) 기준이에요. 지금은 가장 비싼 <span data-fill="priciest">Fable 5.2</span>가 1등이지만
+        늘 그런 건 아니에요. 한 세대 전의 <span data-fill="prevTop">Fable 5.1</span>은 가장 비쌌는데도
+        <span data-fill="prevTopPerf">49점</span>으로, 더 싼 <span data-fill="prevTopBeater">Opus 5.5</span>보다 낮았어요.
+        과제 종류와 측정 환경에 따라 순위는 달라질 수 있고, 지수의 버전이 바뀌면 시험 문제도 바뀌어서
         예전 버전의 점수와는 비교할 수 없어요.
       </p>
     </section>
 
-    <!-- ───────── 데모 4: 작업에 맞는 모델 고르기 ───────── -->
+    <!-- ───────── 데모 4: 같은 모델도 노력에 따라 달라진다 ───────── -->
+    <section class="sim effort-sim" aria-label="노력 단계별 점수와 토큰 비교">
+      <div class="demo-head">
+        <h2 class="demo-title">데모 4 · 같은 모델도 '노력'에 따라 달라져요</h2>
+        <p class="demo-sub">
+          요즘 모델은 답하기 전에 혼자 생각하는 단계를 거쳐요. 얼마나 깊이 생각할지 정하는
+          손잡이가 <strong>노력</strong>이에요. Claude 앱에서는 모델 메뉴의 '노력'에서 고르죠.
+          모델을 골라, 노력 단계마다 점수와 쓰는 토큰이 어떻게 달라지는지 보세요.
+        </p>
+      </div>
+
+      <div class="variant-row" id="effort-row" role="group" aria-label="모델 고르기"></div>
+
+      <div class="models-stage">
+        <div class="panel models-panel">
+          <h2 class="panel-title">노력 단계별 종합 성능 지수</h2>
+          <p class="panel-sub">같은 모델인데도 깊이 생각할수록 점수가 올라요.</p>
+          <div class="col-chart col-chart-5" id="chart-effort-perf"></div>
+        </div>
+
+        <div class="panel models-panel">
+          <h2 class="panel-title">시험을 푸는 동안 만든 토큰</h2>
+          <p class="panel-sub">생각도 토큰으로 해요. 깊이 생각할수록 토큰을 더 쓰고, 그만큼 오래 걸리고 비싸져요.</p>
+          <div class="col-chart col-chart-5" id="chart-effort-tokens"></div>
+        </div>
+      </div>
+
+      <div class="pick-verdict" id="effort-verdict" aria-live="polite"></div>
+
+      <p class="chart-note" id="effort-cross"></p>
+      <p class="chart-note">
+        같은 시험 묶음(Intelligence Index <span data-fill="indexVersion">v5.0.1</span>)을 노력 단계만 바꿔 가며 푼 결과예요.
+        토큰 수는 시험 전체를 푸는 동안 모델이 만든 양이고, 눈금은 네 모델이 같아요.
+        데모 3과 데모 5의 점수는 모두 '최대' 기준이에요.
+      </p>
+    </section>
+
+    <!-- ───────── 데모 5: 작업에 맞는 모델 고르기 ───────── -->
     <section class="sim pick-sim" aria-label="작업에 맞는 모델 고르기">
       <div class="demo-head">
-        <h2 class="demo-title">데모 4 · 작업에 맞는 모델 고르기</h2>
+        <h2 class="demo-title">데모 5 · 작업에 맞는 모델 고르기</h2>
         <p class="demo-sub">
           작업을 하나 골라 보세요. 모델마다 비용이 얼마나 드는지,
           성능은 충분한지 비교해 볼 수 있어요.
@@ -215,10 +254,11 @@
           <button class="concept-btn" type="button" aria-expanded="false">토큰당 과금</button>
           <div class="concept-pop" hidden>
             <p>
-              AI 사용료는 월정액이 아니라 <strong>주고받은 토큰 수만큼</strong> 내는 방식이
-              기본이에요. 그래서 같은 작업이라도 프롬프트가 길어지거나 답이 길어지면
-              요금이 늘어나요. 토큰이 뭔지 헷갈린다면
-              <a href="tokens.html">토큰의 비밀</a>에서 직접 잘라 보세요.
+              이 페이지의 가격은 개발자가 프로그램에서 모델을 부를 때(API) 내는 값이에요.
+              <strong>주고받은 토큰 수만큼</strong> 내니까, 같은 작업이라도 프롬프트나 답이
+              길어지면 요금이 늘어요. ChatGPT나 Claude 앱의 월 구독은 계산이 달라요.
+              정해진 값을 내고, 토큰을 많이 쓸수록 <em>사용량 한도</em>가 빨리 차요.
+              토큰이 뭔지 헷갈린다면 <a href="tokens.html">토큰의 비밀</a>에서 직접 잘라 보세요.
             </p>
           </div>
         </div>
@@ -230,7 +270,7 @@
               입력은 한꺼번에 읽지만, 출력은 <strong>토큰 하나를 뽑을 때마다
               전체 계산을 다시</strong> 해야 해요(자동 회귀).
               <a href="index.html">단어 맞히기</a>에서 본 그 반복이에요.
-              계산량이 훨씬 많으니 모든 모델에서 출력 가격이 입력의 5배예요.
+              계산량이 훨씬 많으니 모든 모델에서 출력 가격이 입력의 <span data-fill="outMult">5배</span>예요.
             </p>
           </div>
         </div>
@@ -244,7 +284,7 @@
               계산을 해요. 매개변수가 10배 많으면 토큰 하나에 드는 계산도
               대략 10배로 늘어나죠. 그래서 작은 모델은 같은 답이라도
               <strong>토큰이 훨씬 빨리</strong> 나오고(데모 3에서 가장 빠른 모델은
-              가장 느린 모델보다 <span data-fill="speedRatio">2.9배</span> 빨랐죠), 계산기(GPU)를 덜 쓰니
+              가장 느린 모델보다 <span data-fill="speedRatio">2.5배</span> 빨랐죠), 계산기(GPU)를 덜 쓰니
               가격도 싼 거예요. 속도와 가격은 사실
               <em>계산량</em>이라는 같은 뿌리에서 나와요.
             </p>
@@ -255,15 +295,18 @@
           <button class="concept-btn" type="button" aria-expanded="false">비싼 모델이 항상 정답일까</button>
           <div class="concept-pop" hidden>
             <p>
-              가장 싼 <span data-fill="cheapest">Haiku 5.5</span>에서 점수가 가장 높은
-              <span data-fill="best">Opus 5.5</span>로 가면 성능 지수는
-              <strong><span data-fill="perfRatio">1.6배</span></strong> 오르는데
-              가격은 <strong><span data-fill="bestPriceRatio">40배</span></strong> 뛰어요.
+              가장 싼 <span data-fill="cheapest">Haiku 5.5</span>에서 가장 비싼
+              <span data-fill="priciest">Fable 5.2</span>로 가면 성능 지수는
+              <strong><span data-fill="perfRatio">1.8배</span></strong> 오르는데
+              가격은 <strong><span data-fill="priceRatio">80배</span></strong> 뛰어요.
+              바로 아래 <span data-fill="runnerUp">Opus 5.5</span>(<span data-fill="runnerUpPerf">59점</span>)와 견줘도
+              점수는 <span data-fill="bestGap">6점</span> 높고 값은 <span data-fill="bestVsRunnerUpPrice">2배</span>예요.
               맞춤법 고치기 같은 쉬운 작업은 작은 모델로도 충분하고, 어려운 작업일수록
-              큰 모델의 점수 차이가 결과 품질로 이어져요. 게다가 가장 비싼
-              <span data-fill="priciest">Fable 5.1</span>(<span data-fill="priciestPerf">49점</span>)은
-              <span data-fill="priciestVsBest">2.5배</span> 싼 <span data-fill="best">Opus 5.5</span>(<span data-fill="bestPerf">59점</span>)보다
-              점수가 낮아요. <strong>비싼 모델이 곧 1등은 아니에요.</strong>
+              큰 모델의 점수 차이가 결과 품질로 이어져요. 그리고 가장 비싼 모델이 늘 1등인 것도 아니에요.
+              한 세대 전의 <span data-fill="prevTop">Fable 5.1</span>은 가장 비쌌는데도
+              <span data-fill="prevTopPerf">49점</span>으로, 더 싼
+              <span data-fill="prevTopBeater">Opus 5.5</span>(<span data-fill="prevTopBeaterPerf">59점</span>)보다 낮았어요.
+              <strong>값이 곧 순위는 아니에요.</strong>
               그래서 개발자들은 <em>작업 난이도에 맞춰 모델을 골라</em> 비용과 속도를 아껴요.
             </p>
           </div>
@@ -275,8 +318,11 @@
             <p>
               꼭 그렇지 않아요. 이전 세대 Haiku 4.5는 100만 토큰당 입력 1달러였는데,
               다음 세대 Haiku 5.5는 <strong>0.1달러</strong>로 10분의 1이 됐어요.
-              Opus도 5에서 5.5로 넘어오며 값이 20% 내렸어요. 같은 이름의 새 모델은
-              대개 <strong>더 똑똑해지면서 값은 그대로거나 내려가요.</strong>
+              Opus도 5에서 5.5로 넘어오며 값이 20% 내렸어요. 가장 큰
+              <span data-fill="priciest">Fable 5.2</span>도 바로 전
+              <span data-fill="prevTop">Fable 5.1</span>보다 값이 <span data-fill="topPriceDrop">20%</span> 내렸는데
+              점수는 <span data-fill="prevTopPerf">49점</span>에서 <span data-fill="priciestPerf">65점</span>으로 올랐어요.
+              같은 이름의 새 모델은 대개 <strong>더 똑똑해지면서 값은 그대로거나 내려가요.</strong>
               그래서 이 페이지의 숫자도 몇 달만 지나면 낡아요. 모델을 고를 때는
               늘 최신 가격표와 점수표를 다시 확인하세요.
             </p>
@@ -306,16 +352,21 @@
           가격과 모델 구성:
           <a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Anthropic 공식 문서 Models overview</a> ·
           <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a>
-          (<span data-fill="checked">2026년 11월 5일</span> 확인)
+          (<span data-fill="checked">2026년 11월 10일</span> 확인)
         </li>
         <li>
           종합 성능 지수와 출력 속도:
           <a href="https://artificialanalysis.ai/ko" target="_blank" rel="noopener">Artificial Analysis</a>
           Intelligence Index <span data-fill="indexVersion">v5.0.1</span>
-          (<span data-fill="checked">2026년 11월 5일</span> 확인, 모델별 가장 높은 추론 설정)
+          (<span data-fill="checked">2026년 11월 10일</span> 확인, 데모 3과 데모 5는 모델별 가장 높은 노력 설정)
+        </li>
+        <li>
+          데모 4의 노력 단계별 점수와 토큰 수는 같은 곳의 모델별 페이지에 실린 값이에요.
+          노력이 무엇인지는 <a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">Anthropic 공식 문서 Effort</a>에 있어요.
+          출력 토큰 값 비교는 입력 토큰 값을 뺀 어림이에요.
         </li>
         <li>데모 1의 다이얼 수는 실제 파라미터 수가 아니라 상대 크기를 나타내는 교육용 어림 모형이에요. 실제 모델의 파라미터 수는 공개되어 있지 않아요.</li>
-        <li>데모 4의 작업별 필요 점수는 교육용 어림값이에요. 실제로는 내 작업으로 직접 시험해 보는 게 가장 정확해요.</li>
+        <li>데모 5의 작업별 필요 점수는 교육용 어림값이에요. 실제로는 내 작업으로 직접 시험해 보는 게 가장 정확해요.</li>
         <li>이 페이지의 가격 그래프는 정가 기준이에요. 대량 할인, 일괄 처리 할인, 캐시 할인은 반영하지 않았어요.</li>
         <li>원화 표시는 1달러 = 1,400원으로 어림한 참고 값이에요.</li>
         <li>가격과 모델 구성은 이후 바뀔 수 있어요. 실제 사용 전에는 공식 가격표를 확인하세요.</li>
