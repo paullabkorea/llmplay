@@ -126,6 +126,17 @@ for (const scenario of [CALC_TWIN.easy, CALC_TWIN.hard]) {
     if (!(re.wrong >= 1 && re.wrong <= re.times)) fail('recheck: 틀린 횟수가 물은 횟수 범위를 벗어남');
     if (!calcApp.includes('ASKED_NOW.recheck')) fail('calc/app.js 출처 줄이 다시 물은 기록(recheck)을 쓰지 않음');
   }
+  // 실제 모델을 잰 결과를 두고 '외웠다'고 단정하지 않는다(2차 검토 지적 4). 잰 것으로 알 수 있는 것은
+  //   "보이지 않는 생각 없이 토큰 3개로 바로 답했다"까지다. Anthropic의 해석 연구(Tracing the thoughts of a
+  //   large language model)도 두 자리 덧셈을 외운 표가 아니라 여러 계산 경로가 나란히 도는 것으로 적는다.
+  //   '외운'을 쓰려면 '외운 것처럼'·'외운 것으로 보여요' 꼴로.
+  {
+    const lesson = html.match(/<p class="now-lesson">([\s\S]*?)<\/p>/)?.[1] ?? '';
+    const texts = [lesson, ...ASKED_NOW.rows.map((r) => r.note ?? '')];
+    for (const t of texts) {
+      if (/외운(?! 것처럼| 것으로)/.test(t)) fail(`지금 모델의 답을 '외웠다'고 단정함: ${t.trim().slice(0, 40)}…`);
+    }
+  }
   console.log(`지금 모델에 물어본 계산 ${ASKED_NOW.rows.length}개: 정답 표시 검산 완료`);
 
   // 8) 출처를 찾지 못한 주장을 다시 쓰지 않는다.

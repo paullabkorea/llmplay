@@ -125,7 +125,7 @@ export const ASKED_NOW = {
   checked: '2026년 11월 10일',
   model: 'Claude Haiku 5.5',
   rows: [
-    { q: '12 + 34', a: '46', ok: true, tokens: '3개', measured: [3], note: '생각 없이 바로 답했어요. 외운 답이에요' },
+    { q: '12 + 34', a: '46', ok: true, tokens: '3개', measured: [3], note: '생각 없이 외운 것처럼 바로 답했어요' },
     {
       q: '48,372 × 2,917',
       a: '141,101,124',
