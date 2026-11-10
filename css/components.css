@@ -336,6 +336,12 @@ select {
 .btn:hover { background: var(--bg); border-color: #cbd5e1; }
 .btn:active { background: var(--track); }
 
+/* 꺼진 단추(끝까지 다 누름, 재생 중 등)는 모든 페이지에서 꺼진 것처럼 보이게 */
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);

@@ -681,11 +681,6 @@
   white-space: nowrap;
 }
 
-.btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 .ag-disclaimer {
   margin-top: 14px;
   font-size: 0.82rem;

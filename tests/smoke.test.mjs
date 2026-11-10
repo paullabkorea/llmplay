@@ -61,5 +61,16 @@ for (const s of SCENARIOS) {
   console.log(`${s.id}: "${engine.contextTokens().join(' ')}"`);
 }
 
+// 4) 공용 단추: 꺼진(disabled) 단추는 모든 페이지에서 꺼진 것처럼 보여야 한다(2차 검토 지적 5).
+//    규칙이 에이전트 페이지 css에만 있어서, 계산의 비밀 '한 줄 적기'를 여섯 번 누른 뒤에도
+//    단추가 그대로(opacity 1, 손가락 커서) 보였다. 모든 페이지가 불러오는 components.css에 있어야 한다.
+{
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../css/components.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.btn:disabled\s*\{([^}]*)\}/)?.[1] ?? '';
+  if (!/opacity\s*:\s*0?\.\d+/.test(rule)) fail('components.css에 꺼진 단추(.btn:disabled)를 흐리게 하는 규칙이 없음');
+  if (!/cursor\s*:\s*(default|not-allowed)/.test(rule)) fail('components.css의 꺼진 단추에 커서 규칙이 없음');
+}
+
 console.log(failures === 0 ? '\n모든 테스트 통과 ✅' : `\n실패 ${failures}건 ❌`);
 process.exit(failures === 0 ? 0 : 1);
