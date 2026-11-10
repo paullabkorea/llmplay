@@ -110,6 +110,22 @@ for (const scenario of [CALC_TWIN.easy, CALC_TWIN.hard]) {
   // 같은 질문의 토큰 수는 많게는 두 배 가까이 갈렸다(12자리 곱셈 1,507~2,839). '조금씩'이라고 줄여 말하지 않는다
   const calcApp = readFileSync(new URL('../js/calc/app.js', import.meta.url), 'utf8');
   if (calcApp.includes('조금씩 달라서')) fail('calc/app.js 출처 줄: 토큰 수가 "조금씩" 달라진다고 적음(실제로는 두 배 가까이)');
+  // 다음 날 같은 조건으로 다시 물었을 때 한 번 틀린 기록(2차 검토 지적 2). 표만 보면 "늘 맞힌다"로 읽혀,
+  //   학생이 직접 물어 틀린 답을 받으면 화면과 어긋난다. 기록이 사실인지(정말 틀린 답인지, 몇 자리가 틀렸는지) 검산한다.
+  const re = ASKED_NOW.recheck;
+  if (!re) {
+    fail('다시 물은 기록(ASKED_NOW.recheck)이 없음 — 화면이 "모두 맞혔다"만 말함');
+  } else {
+    const right = String(truth[re.q] ?? '');
+    const got = digits(re.wrongAnswer);
+    if (!right) fail(`recheck: 검산표에 없는 문제 ${re.q}`);
+    else if (got === right) fail('recheck.wrongAnswer가 실제로는 정답');
+    else if (got.length !== right.length || [...got].filter((d, i) => d !== right[i]).length !== re.wrongDigits) {
+      fail(`recheck: 틀린 자리 수가 ${re.wrongDigits}개라는 기록과 다름`);
+    }
+    if (!(re.wrong >= 1 && re.wrong <= re.times)) fail('recheck: 틀린 횟수가 물은 횟수 범위를 벗어남');
+    if (!calcApp.includes('ASKED_NOW.recheck')) fail('calc/app.js 출처 줄이 다시 물은 기록(recheck)을 쓰지 않음');
+  }
   console.log(`지금 모델에 물어본 계산 ${ASKED_NOW.rows.length}개: 정답 표시 검산 완료`);
 
   // 8) 출처를 찾지 못한 주장을 다시 쓰지 않는다.

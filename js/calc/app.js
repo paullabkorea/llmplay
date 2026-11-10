@@ -131,11 +131,20 @@ initDigitSim({
 }
 
 // ── 지금 AI에게 그대로 물어보면 ──
+/** 1~5는 '한·두·세·네·다섯'으로 읽고(한 번, 한 자리), 그 밖은 숫자로 */
+const count = (n) => ['', '한', '두', '세', '네', '다섯'][n] ?? String(n);
 renderAskedTable($('#now-asked'), ASKED_NOW.rows, { q: '문제', a: '받은 답', tokens: '만든 토큰' });
-$('#now-asked-source').textContent =
-  `${ASKED_NOW.checked}에 ${ASKED_NOW.model}에 계산 도구 없이 "답만 숫자로"라고 물어 잰 값이에요. ` +
-  '토큰 수는 답으로 내보낸 것과 화면에 보이지 않는 생각을 합친 수이고, 물을 때마다 달라서(많게는 두 배 가까이) ' +
-  '다음 날까지 여러 번 잰 범위로 적었어요. ' +
-  '같은 날 Sonnet 5.5, Opus 5.5, Fable 5.2도 두 곱셈을 모두 맞혔어요.';
+{
+  const re = ASKED_NOW.recheck;
+  const answerDigits = re.wrongAnswer.replace(/[^0-9]/g, '').length;
+  $('#now-asked-source').textContent =
+    `${ASKED_NOW.checked}에 ${ASKED_NOW.model}에 계산 도구 없이 "답만 숫자로"라고 물어 잰 값이에요. ` +
+    '같은 날 Sonnet 5.5, Opus 5.5, Fable 5.2도 두 곱셈을 모두 맞혔어요. ' +
+    '토큰 수는 답으로 내보낸 것과 화면에 보이지 않는 생각을 합친 수이고, 물을 때마다 달라서(많게는 두 배 가까이) ' +
+    '다음 날까지 여러 번 잰 범위로 적었어요. ' +
+    `${re.when} 12자리 곱셈을 ${count(re.times)} 번 더 물었더니 ${count(re.wrong)} 번은 ` +
+    `${answerDigits}자리 답 가운데 ${count(re.wrongDigits)} 자리가 틀렸어요. ` +
+    '그래서 틀리면 곤란한 숫자는 검산해요.';
+}
 
 initConcepts($('#concept-row'));
