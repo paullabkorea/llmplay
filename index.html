@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/repeat.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="주 메뉴">
@@ -153,6 +154,28 @@
             단계 설명
           </label>
         </div>
+      </div>
+    </section>
+
+    <!-- ───────────────── 같은 질문을 스무 번 하면 ───────────────── -->
+    <section class="rep" aria-label="같은 문장을 스무 번 이어 쓰기">
+      <h2 class="learn-title">같은 질문을 스무 번 하면?</h2>
+      <p class="learn-sub">위에서 고른 문장을 처음부터 끝까지 스무 번 이어 써요. 답이 몇 가지로 갈리는지 세어 보세요</p>
+
+      <div class="panel rep-panel">
+        <p class="rep-cond" id="rep-cond"></p>
+        <div class="rep-actions">
+          <div class="rep-temps" id="rep-temps" role="group" aria-label="온도 빠르게 고르기"></div>
+          <button id="rep-run" class="btn btn-primary" type="button">스무 번 뽑아 보기</button>
+        </div>
+        <div class="rep-list" id="rep-list">
+          <p class="prob-placeholder">단추를 누르면 스무 번 이어 쓴 답을 같은 것끼리 모아 보여 줘요</p>
+        </div>
+        <p class="rep-summary" id="rep-summary" aria-live="polite"></p>
+        <p class="rep-note">
+          매번 같은 확률표를 쓰는데도 답이 갈려요. 룰렛이 첫 단어를 다르게 뽑으면(굵은 글자)
+          그 뒤 문장 전체가 다른 길로 가거든요. 온도를 0.2와 2.0으로 바꿔 가며 몇 가지로 갈리는지 비교해 보세요.
+        </p>
       </div>
     </section>
 

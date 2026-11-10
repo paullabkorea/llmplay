@@ -26,13 +26,48 @@ export function getDistribution(scenario, lastToken, temperature = 1) {
 
 /**
  * 확률 분포에서 단어 하나를 무작위로 뽑는다 (확률 룰렛).
+ * @param {() => number} rand 0 이상 1 미만의 난수. 시험에서는 고정된 난수를 넣는다.
  * @returns {number} 뽑힌 후보의 인덱스
  */
-export function sampleIndex(distribution) {
-  let r = Math.random();
+export function sampleIndex(distribution, rand = Math.random) {
+  let r = rand();
   for (let i = 0; i < distribution.length; i++) {
     r -= distribution[i].p;
     if (r <= 0) return i;
   }
   return distribution.length - 1; // 부동소수점 오차 대비
+}
+
+/**
+ * 문장 하나를 끝까지 이어 쓴다. 규칙은 engine.js와 같다:
+ * 끝 토큰이 뽑히거나 maxRounds개를 만들면 멈춘다.
+ * @returns {string[]} 새로 만든 토큰들(끝 토큰은 빼고)
+ */
+export function generateOnce(scenario, temperature = 1, rand = Math.random) {
+  const made = [];
+  let last = scenario.prompt[scenario.prompt.length - 1];
+  for (let round = 0; round < scenario.maxRounds; round++) {
+    const dist = getDistribution(scenario, last, temperature);
+    const token = dist[sampleIndex(dist, rand)].token;
+    if (token === END_TOKEN) break;
+    made.push(token);
+    last = token;
+  }
+  return made;
+}
+
+/**
+ * 같은 문장을 times번 처음부터 다시 이어 써서, 나온 답을 같은 것끼리 센다.
+ * @returns {Array<{tokens: string[], count: number}>} 많이 나온 답부터
+ */
+export function sampleMany(scenario, temperature, times, rand = Math.random) {
+  const byText = new Map();
+  for (let i = 0; i < times; i++) {
+    const tokens = generateOnce(scenario, temperature, rand);
+    const key = tokens.join(' ');
+    const entry = byText.get(key) ?? { tokens, count: 0 };
+    entry.count += 1;
+    byText.set(key, entry);
+  }
+  return [...byText.values()].sort((a, b) => b.count - a.count);
 }

@@ -16,6 +16,7 @@ import { initProbView } from './ui/probView.js';
 import { initExplainView } from './ui/explainView.js';
 import { initControls } from './ui/controls.js';
 import { initConcepts } from './ui/concepts.js';
+import { initRepeatView } from './ui/repeatView.js';
 
 const engine = new GenerationEngine();
 
@@ -113,6 +114,29 @@ initExplainView(engine, {
 });
 
 initConcepts($('#concept-row'));
+
+// ── 같은 질문을 스무 번 하면? ───────────────────────────
+// 온도는 위 조작부의 슬라이더 하나로만 정한다. 빠른 고르기 단추도 슬라이더를 움직인다.
+const tempSlider = $('#temp-slider');
+const repeat = initRepeatView(
+  engine,
+  {
+    cond: $('#rep-cond'),
+    temps: $('#rep-temps'),
+    runBtn: $('#rep-run'),
+    list: $('#rep-list'),
+    summary: $('#rep-summary'),
+  },
+  {
+    getTemperature: controls.getTemperature,
+    setTemperature(t) {
+      tempSlider.value = String(t);
+      tempSlider.dispatchEvent(new Event('input'));
+    },
+  },
+);
+tempSlider.addEventListener('input', repeat.onTemperatureChange);
+engine.addEventListener('reset', repeat.onScenarioReset);
 
 // ── 시작! ──────────────────────────────────────────────
 engine.setTemperature(controls.getTemperature());
