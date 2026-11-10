@@ -1,6 +1,8 @@
 // usage/data.js — Anthropic Economic Index 원자료에서 추출한 나라별 사용 통계.
 // 이 파일은 스크립트로 생성됨 (원자료: aei_raw_claude_ai_2025-11-13_to_2025-11-20.csv).
-// 수치: Claude AI(Free/Pro) 대화 기준, 2025년 11월 13일부터 20일까지 1주일.
+// 수치: Claude.ai Free·Pro·Max 대화 기준, 2025년 11월 13일부터 20일까지 1주일.
+// (보고서 원문: "1M conversations from Claude.ai Free, Pro and Max conversations",
+//  https://www.anthropic.com/research/anthropic-economic-index-january-2026-report)
 // use: [업무, 학업, 개인] %  /  collab: [지시, 작업 반복, 배우기, 피드백 반복, 검증] %
 // top: [요청 라벨 번호, %] 상위 목록  /  p: 세계 사용량에서 차지하는 %  /  success: 작업 성공률 %
 
