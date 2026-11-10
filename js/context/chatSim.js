@@ -199,7 +199,9 @@ export function initChatSim(refs) {
     refs.statusMsg.textContent =
       `새 대화로 이사 완료! ${formatNumber(before)}토큰이 요약 ${formatNumber(SUMMARY_HANDOFF.tokens)}토큰이 됐어요. AI도 다시 쌩쌩해요.`;
     refs.statusMsg.className = 'status-msg s-ok';
-    refs.sendCaption.textContent = '요약 한 장만 들고 새 묶음을 시작했어요. 가볍죠?';
+    refs.sendCaption.textContent =
+      '요약 한 장만 들고 새 묶음을 시작했어요. 가볍죠? ' +
+      '서비스의 메모리 기능도 이렇게 적어 둔 노트를 새 묶음에 넣어 주는 거예요.';
     setButtons();
   }
 

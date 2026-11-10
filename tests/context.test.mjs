@@ -66,5 +66,13 @@ if (SUMMARY_HANDOFF.tokens >= TOKEN_LIMIT_HINT / 10) {
   }
 }
 
+// 7) '요약만 들고 새 대화'를 누른 뒤의 설명이 메모리 기능과 이어져야 한다
+//    (교안 just-genai 02-7 '메모리 기능의 실체': 적어 둔 노트를 새 대화에 붙여 넣는 것)
+{
+  const { readFileSync } = await import('node:fs');
+  const sim = readFileSync(new URL('../js/context/chatSim.js', import.meta.url), 'utf8');
+  if (!sim.includes('메모리 기능도 이렇게 적어 둔 노트를 새 묶음에')) fail('요약 뒤 설명에 메모리 기능과의 연결이 없음');
+}
+
 console.log(failures === 0 ? '\n모든 테스트 통과 ✅' : `\n실패 ${failures}건 ❌`);
 process.exit(failures === 0 ? 0 : 1);
