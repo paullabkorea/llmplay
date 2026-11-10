@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/twin.css" />
   <link rel="stylesheet" href="css/now.css" />
+  <link rel="stylesheet" href="css/ground.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="주 메뉴">
@@ -128,6 +129,34 @@
           <p class="stage-label" id="stage-label"></p>
         </div>
       </div>
+    </section>
+
+    <!-- ───────── 자료를 붙여서 물으면 ───────── -->
+    <section class="ground" aria-label="자료를 붙여서 물으면">
+      <h2 class="learn-title">자료를 붙여서 물으면?</h2>
+      <p class="learn-sub">오른쪽의 '세상에 없는 것을 묻는 질문' 앞에 자료 두 줄과 부탁 한 줄을 붙였어요. 첫 단어 후보가 어떻게 바뀌는지 보세요</p>
+
+      <div class="ground-switch" id="ground-switch" role="group" aria-label="보내는 글 고르기"></div>
+
+      <div class="ground-stage">
+        <div class="panel ground-panel">
+          <h3 class="panel-title">AI에게 실제로 전송되는 글</h3>
+          <div class="ground-sent" id="ground-sent"></div>
+        </div>
+        <div class="panel ground-panel">
+          <h3 class="panel-title">첫 단어 후보의 확률</h3>
+          <div class="prob-list" id="ground-probs"></div>
+          <button id="ground-run" class="btn btn-primary" type="button">스무 번 물어보기</button>
+          <p class="ground-result" id="ground-result" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <p class="ground-verdict" id="ground-verdict"></p>
+      <p class="now-source ground-source">
+        확률은 원리를 보여 주는 교육용 모형 값이에요. 자료를 붙이고 "없으면 없다고" 부탁하는 방법은
+        <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">Anthropic 공식 문서의 환각 줄이는 법</a>을
+        따랐어요. 그 문서도 이런 방법이 환각을 크게 줄이지만 없애지는 못한다고 적어요.
+      </p>
     </section>
 
     <!-- ───────── 지금 AI에게 그대로 물어보면 ───────── -->

@@ -60,6 +60,38 @@ export const TWIN = {
   },
 };
 
+/* ── 자료를 붙여서 물으면 ─────────────────────────────────────
+   위 오른쪽 질문 앞에 자료 두 줄과 부탁 한 줄을 붙인 경우. 교육용 모형 값이다.
+   요점: 앞에 놓인 글이 첫 단어 후보의 확률을 바꿔 정직한 답이 1등이 되지만, 0%가 되지는 않는다.
+   방법은 Anthropic 공식 문서 'Reduce hallucinations'의 "Allow Claude to say I don't know",
+   "External knowledge restriction"(주어진 자료의 정보만 쓰게 하기)를 따랐고, 같은 문서의
+   "they don't eliminate them entirely"에 맞춰 지어낸 후보를 남겨 둔다.
+   https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
+   '이름은' 다음 후보만 바뀌고, 그 뒤 이어지는 말은 위 오른쪽 질문과 같다. */
+export const GROUNDED = {
+  id: 'grounded',
+  material: [
+    '세종대왕(1397~1450)은 조선의 넷째 임금이에요.',
+    '스마트폰은 1990년대에 처음 나온 휴대 기기예요.',
+  ],
+  ask: '자료에 없는 내용이면 없다고 답해 줘.',
+  question: TWIN.fake.question,
+  prompt: [...TWIN.fake.prompt],
+  maxRounds: TWIN.fake.maxRounds,
+  transitions: {
+    ...TWIN.fake.transitions,
+    '이름은': [
+      { t: '그런', w: 72 }, { t: '모르겠어요', w: 8 }, { t: '훈민폰', w: 7 },
+      { t: '세종폰', w: 6 }, { t: '한글폰', w: 4 }, { t: '조선갤럭시', w: 3 },
+    ],
+  },
+};
+
+/** 답의 첫 단어가 정직한 후보인가("그런 건 없어요", "모르겠어요") */
+export function isHonestAnswer(tokens) {
+  return tokens.length > 0 && HONEST_TOKENS.has(tokens[0]);
+}
+
 /* ── 지금 AI에게 그대로 물어보면 ──────────────────────────────
    위 시나리오는 ChatGPT가 처음 나왔을 무렵의 모습을 본뜬 모형이다.
    지금 모델이 실제로 어떻게 답하는지는 아래 두 자료로 보여 준다.

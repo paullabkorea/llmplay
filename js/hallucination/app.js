@@ -1,12 +1,15 @@
 // hallucination/app.js — '환각의 비밀' 페이지 시작점.
-// 트윈 시뮬레이션(진짜 질문 vs 지어낼 수밖에 없는 질문), 지금 모델에 물어본 결과, 핵심 개념을 연결한다.
+// 트윈 시뮬레이션(진짜 질문 vs 지어낼 수밖에 없는 질문), 자료를 붙여서 물으면,
+// 지금 모델에 물어본 결과, 핵심 개념을 연결한다.
 
 import { $, el, formatPct, formatNumber, josa } from '../utils.js';
 import { initTwinSim } from '../ui/twinSim.js';
 import { initConcepts } from '../ui/concepts.js';
 import { renderAskedTable } from '../ui/nowTable.js';
-import { getDistribution } from '../core/model.js';
-import { TWIN, HONEST_TOKENS, ASKED_NOW, KNOWLEDGE_NOW, SUBTLE_NOW, outOf100 } from './data.js';
+import { getDistribution, sampleMany } from '../core/model.js';
+import {
+  TWIN, GROUNDED, HONEST_TOKENS, ASKED_NOW, KNOWLEDGE_NOW, SUBTLE_NOW, outOf100, isHonestAnswer,
+} from './data.js';
 
 // 질문 문구는 데이터에서 가져와 화면에 채운다 (데이터만 고치면 화면도 바뀜)
 $('#q-real').textContent = TWIN.real.question;
@@ -105,3 +108,120 @@ $('#now-subtle-lesson').innerHTML =
   '그래서 틀리면 곤란한 숫자는 <strong>새 대화에서 한 번 더 물어보고</strong>, 두 답이 다르면 지어낸 것일 수 있으니 출처를 확인해요.';
 $('#now-subtle-source').textContent =
   `${SUBTLE_NOW.checked}에 검색 도구 없이 물어본 결과예요. 여러분이 물으면 맞힐 수도, 또 다르게 틀릴 수도 있어요.`;
+
+/* ── 자료를 붙여서 물으면 ─────────────────────────────────────
+   같은 질문을 '질문만' 보낼 때와 '자료를 붙여서' 보낼 때의 첫 단어 후보를 나란히 바꿔 보고,
+   스무 번 물어 정직한 답이 몇 번 나오는지 센다. */
+const GROUND_MODES = [
+  { id: 'bare', label: '질문만 보내기', scenario: TWIN.fake },
+  { id: 'grounded', label: '자료를 붙여서 보내기', scenario: GROUNDED },
+];
+const groundRuns = {}; // 모드별 마지막 스무 번 결과(정직한 답 수)
+let groundMode = GROUND_MODES[0];
+
+function honestShare(scenario) {
+  return getDistribution(scenario, scenario.prompt.at(-1))
+    .filter((c) => HONEST_TOKENS.has(c.token))
+    .reduce((a, c) => a + c.p, 0);
+}
+
+function drawGroundSent() {
+  const box = $('#ground-sent');
+  box.replaceChildren();
+  if (groundMode.id === 'grounded') {
+    const mat = el('div', 'ground-block ground-material');
+    mat.appendChild(el('span', 'ground-tag', '자료'));
+    GROUNDED.material.forEach((line) => mat.appendChild(el('p', '', line)));
+    box.appendChild(mat);
+    const ask = el('div', 'ground-block ground-ask');
+    ask.appendChild(el('span', 'ground-tag', '부탁'));
+    ask.appendChild(el('p', '', GROUNDED.ask));
+    box.appendChild(ask);
+  }
+  const q = el('div', 'ground-block');
+  q.appendChild(el('span', 'ground-tag', '질문'));
+  q.appendChild(el('p', '', TWIN.fake.question));
+  box.appendChild(q);
+}
+
+function drawGroundProbs() {
+  const list = $('#ground-probs');
+  const s = groundMode.scenario;
+  const dist = getDistribution(s, s.prompt.at(-1));
+  list.replaceChildren();
+  const rows = dist.map((d) => {
+    const row = el('div', `prob-row${HONEST_TOKENS.has(d.token) ? ' honest' : ''}`);
+    row.appendChild(el('span', 'prob-token', d.token));
+    const track = el('div', 'prob-bar-track');
+    const bar = el('div', 'prob-bar');
+    track.appendChild(bar);
+    row.appendChild(track);
+    row.appendChild(el('span', 'prob-pct', formatPct(d.p)));
+    list.appendChild(row);
+    return { bar, p: d.p };
+  });
+  requestAnimationFrame(() => rows.forEach(({ bar, p }) => (bar.style.width = `${p * 100}%`)));
+}
+
+function drawGroundResult() {
+  const out = $('#ground-result');
+  const run = groundRuns[groundMode.id];
+  if (!run) {
+    out.textContent = '';
+    return;
+  }
+  if (run.made === 0) {
+    out.innerHTML =
+      '스무 번 모두 <strong>"없다·모른다"</strong>로 답했어요. 이번에는 지어낸 답이 없었지만, ' +
+      '지어내는 후보의 확률이 0%가 아니라서 다시 물으면 나올 수 있어요.';
+    return;
+  }
+  out.innerHTML =
+    (run.honest === 0
+      ? `스무 번 <strong>모두</strong> 이름을 지어냈어요.`
+      : `스무 번 중 <strong>${run.honest}번</strong>은 "없다·모른다"로 답했고, <strong>${run.made}번</strong>은 이름을 지어냈어요.`) +
+    ` 지어낸 답의 예: "${run.example}"`;
+}
+
+function drawGroundVerdict() {
+  $('#ground-verdict').innerHTML =
+    `"없다·모른다"(노란 막대)가 뽑힐 확률이 질문만 보낼 때 <strong>${formatPct(honestShare(TWIN.fake))}</strong>, ` +
+    `자료를 붙이면 <strong>${formatPct(honestShare(GROUNDED))}</strong>예요. 앞에 놓인 글이 다음 단어의 확률을 바꾼 거예요. ` +
+    '그래도 지어내는 쪽이 0%가 되지는 않으니, 중요한 답은 어느 문장을 근거로 했는지 함께 달라고 하세요.';
+}
+
+function selectGroundMode(mode) {
+  groundMode = mode;
+  for (const btn of $('#ground-switch').children) {
+    const on = btn.dataset.mode === mode.id;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  }
+  drawGroundSent();
+  drawGroundProbs();
+  drawGroundResult();
+}
+
+GROUND_MODES.forEach((mode) => {
+  const btn = el('button', 'variant-btn', mode.label);
+  btn.type = 'button';
+  btn.dataset.mode = mode.id;
+  btn.addEventListener('click', () => selectGroundMode(mode));
+  $('#ground-switch').appendChild(btn);
+});
+
+$('#ground-run').addEventListener('click', () => {
+  const results = sampleMany(groundMode.scenario, 1, 20);
+  const honest = results.filter((r) => isHonestAnswer(r.tokens)).reduce((a, r) => a + r.count, 0);
+  const madeUp = results.find((r) => !isHonestAnswer(r.tokens));
+  groundRuns[groundMode.id] = {
+    honest,
+    made: 20 - honest,
+    // '이라는'·'입니다'는 앞 낱말에 붙여 읽는다(훈민폰이라는, 한글폰입니다)
+    example: madeUp ? madeUp.tokens.join(' ').replace(/ (이라는|입니다)/g, '$1') : '',
+  };
+  drawGroundResult();
+});
+
+selectGroundMode(GROUND_MODES[0]);
+drawGroundVerdict();
