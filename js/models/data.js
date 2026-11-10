@@ -4,10 +4,10 @@
 // 고친 뒤에는 node tests/models.test.mjs로 데이터가 데모와 맞는지 확인한다.
 //
 // 데이터 출처 (페이지 하단 '자료 출처와 기준일' 섹션과 함께 관리):
-// - 가격·상대 속도 등급: Anthropic 공식 문서 Models overview / Pricing, 2026-11-10 확인
+// - 가격·상대 속도 등급: Anthropic 공식 문서 Models overview / Pricing, 2026-11-11 확인
 //   https://platform.claude.com/docs/en/about-claude/models/overview
 //   https://platform.claude.com/docs/en/about-claude/pricing
-// - 성능 지수·출력 속도·시험에 쓴 토큰: Artificial Analysis Intelligence Index v5.0.1, 2026-11-10 확인
+// - 성능 지수·출력 속도·시험에 쓴 토큰: Artificial Analysis Intelligence Index v5.0.1, 2026-11-11 확인
 //   https://artificialanalysis.ai/models/claude-fable-5-2 처럼 모델별 페이지에서 읽는다.
 //   노력 단계별 페이지는 주소 끝에 -low, -medium, -high, -xhigh를 붙인다(붙이지 않으면 최대).
 
@@ -15,7 +15,7 @@ export const USD_TO_KRW = 1400; // 원화 어림 환산용. 출처 섹션에 명
 
 // 출처 섹션과 그래프 설명에 함께 쓰는 기준 정보
 export const SOURCE = {
-  checked: '2026년 11월 10일',
+  checked: '2026년 11월 11일',
   indexVersion: 'v5.0.1',
 };
 
@@ -30,14 +30,14 @@ export const SOURCE = {
 //   교육용 어림 모형이다.
 export const MODELS = [
   { name: 'Haiku 5.5', input: 0.1, output: 0.5, perf: 36, tps: 254, speed: '가장 빠름', dials: 100, mult: '1배' },
-  { name: 'Sonnet 5.5', input: 2, output: 10, perf: 55, tps: 151, speed: '빠름', dials: 1000, mult: '10배' },
-  { name: 'Opus 5.5', input: 4, output: 20, perf: 59, tps: 115, speed: '보통', dials: 10000, mult: '100배' },
-  { name: 'Fable 5.2', input: 8, output: 40, perf: 65, tps: 102, speed: '보통', dials: 100000, mult: '1,000배' },
+  { name: 'Sonnet 5.5', input: 2, output: 10, perf: 55, tps: 152, speed: '빠름', dials: 1000, mult: '10배' },
+  { name: 'Opus 5.5', input: 4, output: 20, perf: 59, tps: 116, speed: '보통', dials: 10000, mult: '100배' },
+  { name: 'Fable 5.2', input: 8, output: 40, perf: 65, tps: 103, speed: '보통', dials: 100000, mult: '1,000배' },
 ];
 
 // 한 세대 전의 가장 비싼 모델. 지금은 가장 비싼 Fable 5.2가 점수도 1등이지만,
 // 바로 전 세대의 Fable 5.1은 가장 비쌌는데도 더 싼 Opus 5.5·Sonnet 5.5보다 점수가 낮았다
-// (같은 지수 v5.0.1, 2026-11-10 확인). "값이 곧 순위는 아니다"의 실제 사례로 쓴다.
+// (같은 지수 v5.0.1, 2026-11-11 확인). "값이 곧 순위는 아니다"의 실제 사례로 쓴다.
 export const PREVIOUS_TOP = { name: 'Fable 5.1', input: 10, output: 50, perf: 49 };
 
 // 데모 4: 같은 모델도 '노력'(답하기 전에 얼마나 깊이 생각할지)에 따라 점수와 쓰는 토큰이 달라진다.
