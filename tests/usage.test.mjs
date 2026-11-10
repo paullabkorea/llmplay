@@ -55,6 +55,10 @@ for (const [code, c] of [['GLOBAL', GLOBAL], ...Object.entries(COUNTRIES)]) {
   const html = readFileSync(new URL('../usage.html', import.meta.url), 'utf8');
   assert.ok(html.includes('2025년 11월의 모습'), 'usage.html에 자료 시점 안내가 없음');
   assert.ok(html.includes('https://www.anthropic.com/economic-index'), 'usage.html에 Economic Index 주소가 없음');
+  // 가장 최근 보고서: economic-index 허브의 'Read the report'가 economic-index-june-2026-report(2026-06-26),
+  // 2026-11-11 확인. 교안 02-11 개정판도 "가장 최근은 6월 보고서". 새 보고서가 나오면 둘을 함께 고친다.
+  assert.ok(html.includes('가장 최근은 6월 보고서'), 'usage.html의 최근 보고서 안내가 교안·허브와 다름');
+  assert.ok(!html.includes('2026년 3월 보고서는'), 'usage.html에 3월 보고서를 최신처럼 읽히게 하는 안내가 남아 있음');
 }
 
 console.log('사용 통계: 모든 테스트 통과');
