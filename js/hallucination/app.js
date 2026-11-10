@@ -4,6 +4,7 @@
 import { $, el, formatPct, formatNumber, josa } from '../utils.js';
 import { initTwinSim } from '../ui/twinSim.js';
 import { initConcepts } from '../ui/concepts.js';
+import { renderAskedTable } from '../ui/nowTable.js';
 import { getDistribution } from '../core/model.js';
 import { TWIN, HONEST_TOKENS, ASKED_NOW, KNOWLEDGE_NOW, outOf100 } from './data.js';
 
@@ -55,17 +56,7 @@ initConcepts($('#concept-row'));
 /* ── 지금 AI에게 그대로 물어보면 ── */
 
 // 물어본 것과 받은 답
-const askedBody = $('#now-asked');
-ASKED_NOW.rows.forEach((row) => {
-  const tr = el('tr');
-  const q = el('td', 'now-q', row.q);
-  q.dataset.label = '물어본 것';
-  const a = el('td', 'now-a', row.a);
-  a.dataset.label = '받은 답';
-  a.appendChild(el('small', '', row.who));
-  tr.append(q, a);
-  askedBody.appendChild(tr);
-});
+renderAskedTable($('#now-asked'), ASKED_NOW.rows, { q: '물어본 것', a: '받은 답' });
 $('#now-asked-source').textContent =
   `${ASKED_NOW.checked}에 ${ASKED_NOW.models}에 검색 도구 없이 한 번씩 물어본 결과예요. ` +
   '요즘 모델은 모르면 모른다고, 없으면 없다고 답하도록 추가 훈련을 받아요.';

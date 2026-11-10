@@ -1,12 +1,13 @@
 // calc/app.js — '계산의 비밀' 페이지 시작점.
-// 트윈 시뮬레이션(외운 계산 vs 처음 보는 계산)과 핵심 개념을 연결한다.
+// 트윈 시뮬레이션(외운 계산 vs 처음 보는 계산), 자릿수 실험, 지금 모델에 물어본 결과, 핵심 개념을 연결한다.
 
 import { $, formatPct } from '../utils.js';
 import { initTwinSim } from '../ui/twinSim.js';
 import { initConcepts } from '../ui/concepts.js';
+import { renderAskedTable } from '../ui/nowTable.js';
 import { initDigitSim } from './digits.js';
 import { getDistribution } from '../core/model.js';
-import { CALC_TWIN, HONEST_TOKENS, CORRECT } from './data.js';
+import { CALC_TWIN, HONEST_TOKENS, CORRECT, ASKED_NOW } from './data.js';
 
 // 질문 문구는 데이터에서 가져와 화면에 채운다 (데이터만 고치면 화면도 바뀜)
 $('#q-easy').textContent = CALC_TWIN.easy.question;
@@ -82,5 +83,12 @@ initDigitSim({
   btnGrow: $('#digit-grow'),
   btnReset: $('#digit-reset'),
 });
+
+// ── 지금 AI에게 그대로 물어보면 ──
+renderAskedTable($('#now-asked'), ASKED_NOW.rows, { q: '문제', a: '받은 답', tokens: '만든 토큰' });
+$('#now-asked-source').textContent =
+  `${ASKED_NOW.checked}에 ${ASKED_NOW.model}에 계산 도구 없이 "답만 숫자로"라고 물어 잰 값이에요. ` +
+  '토큰 수는 답으로 내보낸 것과 화면에 보이지 않는 생각을 합친 수예요. ' +
+  '같은 날 Sonnet 5.5, Opus 5.5, Fable 5.2도 두 곱셈을 모두 맞혔어요.';
 
 initConcepts($('#concept-row'));

@@ -4,6 +4,29 @@
 import { $, el, tokenHue, formatNumber } from '../utils.js';
 import { tokenize } from './tokenizer.js';
 import { initConcepts } from '../ui/concepts.js';
+import { renderAskedTable } from '../ui/nowTable.js';
+
+/**
+ * 지금 모델에 그대로 물어본 결과.
+ * 2026-11-10, Claude Haiku 5.5에 Claude Code CLI(claude -p --output-format json)로
+ * 도구 없이, 기본 노력으로 "…몇 개야? 숫자만 답해 줘."라고 한 번씩 물어 받은 답과 usage.output_tokens.
+ * output_tokens에는 화면에 보이지 않는 생각 토큰이 함께 들어 있다.
+ * 같은 날 Fable 5.2도 둘 다 맞혔다(3개, 152개). strawberry는 Sonnet 5.5·Opus 5.5도 3이라고 답했다.
+ */
+const ASKED_NOW = {
+  checked: '2026년 11월 10일',
+  model: 'Claude Haiku 5.5',
+  rows: [
+    { q: 'strawberry에 r이 몇 개야?', a: '3', ok: true, tokens: '3개', note: '외운 답을 바로 꺼냈어요' },
+    {
+      q: 'pneumonoultramicroscopicsilicovolcanoconiosis에 o가 몇 개야?',
+      a: '9',
+      ok: true,
+      tokens: '361개',
+      note: '45글자짜리 낯선 단어예요. 보이지 않는 생각을 거쳐 답했어요',
+    },
+  ],
+};
 
 /** 입력창에 바로 넣어 볼 수 있는 예시 문장들 */
 const PRESETS = [
@@ -114,7 +137,16 @@ function initCompare() {
   }
 }
 
+// ── 지금 AI에게 그대로 물어보면 (strawberry 실험 아래) ──
+function initAskedNow() {
+  renderAskedTable($('#now-asked'), ASKED_NOW.rows, { q: '물어본 것', a: '받은 답', tokens: '만든 토큰' });
+  $('#now-asked-source').textContent =
+    `${ASKED_NOW.checked}에 ${ASKED_NOW.model}에 도구 없이 "숫자만 답해 줘"라고 물어 잰 값이에요. ` +
+    '토큰 수는 답으로 내보낸 것과 화면에 보이지 않는 생각을 합친 수예요.';
+}
+
 initPlayground();
 initStrawberry();
+initAskedNow();
 initCompare();
 initConcepts($('#concept-row'));

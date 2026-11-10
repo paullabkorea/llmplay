@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/twin.css" />
   <link rel="stylesheet" href="css/calc.css" />
+  <link rel="stylesheet" href="css/now.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="주 메뉴">
@@ -56,7 +57,7 @@
     <p class="subtitle">
       AI는 계산기가 아니에요. 12+34도, 48,372×2,917도 똑같이
       <strong>다음에 올 숫자 조각을 확률로 뽑을 뿐</strong>이에요.
-      많이 본 문제는 외워서 맞히고, 처음 보는 문제는 그럴듯하게 지어내요.
+      많이 본 문제는 외워서 맞히고, 처음 보는 문제를 풀이 없이 답하면 그럴듯하게 지어내요.
     </p>
   </header>
 
@@ -165,6 +166,30 @@
       </div>
     </section>
 
+    <!-- ───────── 지금 AI에게 그대로 물어보면 ───────── -->
+    <section class="now" aria-label="지금 AI에게 그대로 물어보면">
+      <h2 class="learn-title">지금 AI에게 그대로 물어보면?</h2>
+      <p class="learn-sub">위 시뮬레이션은 풀이 없이 답을 한 번에 뽑을 때 벌어지는 일이에요. 지금 모델은 어떻게 할까요</p>
+
+      <div class="panel now-panel">
+        <h3 class="panel-title">답은 다 맞혔는데, 만든 토큰 수가 달라요</h3>
+        <table class="now-table">
+          <thead>
+            <tr><th scope="col">문제</th><th scope="col">받은 답</th><th scope="col">답을 내려고 만든 토큰</th></tr>
+          </thead>
+          <tbody id="now-asked"></tbody>
+        </table>
+        <p class="now-lesson">
+          <strong>12 + 34는 토큰 3개</strong>로 끝났어요. 외운 답을 바로 꺼낸 거예요.
+          큰 곱셈은 화면에 보이지 않는 풀이를 <strong>수백, 수천 토큰</strong>어치 적은 다음에야 답을 냈어요.
+          요즘 모델이 계산을 맞히는 건 계산기가 되어서가 아니에요. 답을 한 번에 뽑지 않고
+          <strong>풀이를 한 줄씩 적어 가며 푸는 생각 단계</strong>가 생겼기 때문이에요.
+          그 풀이의 한 줄 한 줄은 여전히 확률로 뽑은 조각이고, 길게 생각할수록 시간과 토큰이 들어요.
+        </p>
+        <p class="now-source" id="now-asked-source"></p>
+      </div>
+    </section>
+
     <!-- ───────── 핵심 개념 ───────── -->
     <section class="learn" aria-label="핵심 개념">
       <h2 class="learn-title">핵심 개념</h2>
@@ -199,10 +224,11 @@
           <button class="concept-btn" type="button" aria-expanded="false">요즘 AI는 수학을 잘하던데?</button>
           <div class="concept-pop" hidden>
             <p>
-              두 가지 요령 덕분이에요. 풀이 과정을 <strong>한 줄씩 쓰면서</strong> 풀면
-              각 단계가 쉬운 예측이 되어 정확도가 크게 올라가고(생각의 사슬),
-              아예 <strong>계산기나 코드 실행 도구</strong>를 몰래 불러 쓰기도 해요.
-              원리가 확률 뽑기라는 건 변하지 않아요.
+              두 가지 덕분이에요. 요즘 모델은 시키지 않아도 답하기 전에
+              <strong>풀이를 한 줄씩 적어 보는 생각 단계</strong>를 거쳐요. 한 번에 답을 뽑는 대신
+              단계를 잘게 쪼개면 각 단계가 쉬운 예측이 되어 정확도가 크게 올라가요.
+              그리고 아예 <strong>계산기나 코드 실행 도구</strong>를 불러 쓰기도 해요.
+              어느 쪽이든 바탕이 확률 뽑기라는 건 변하지 않아요.
             </p>
           </div>
         </div>
@@ -212,8 +238,9 @@
           <div class="concept-pop" hidden>
             <p>
               돈·점수·통계처럼 <strong>틀리면 곤란한 숫자</strong>는 꼭 검산하세요.
-              AI에게 "풀이 과정을 단계별로 보여 줘"라고 부탁하면 정확도가 올라가고,
-              틀린 단계를 찾기도 쉬워져요. <a href="hallucination.html">환각의 비밀</a>에서
+              표의 합계나 평균처럼 숫자가 많은 일은 "코드로 계산해 줘"라고 해서
+              계산 도구를 쓰게 하고, 어떤 식으로 계산했는지 함께 보여 달라고 하세요.
+              식이 보이면 틀린 곳을 찾기 쉬워요. <a href="hallucination.html">환각의 비밀</a>에서
               봤듯, 당당한 말투는 정답의 증거가 아니에요.
             </p>
           </div>
