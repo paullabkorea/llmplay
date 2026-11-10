@@ -62,7 +62,7 @@ ____                                       비빔밥  █ 14% …
 아니라 `js/tokens/tokenizer.js`의 규칙 기반 교육용 모형입니다.
 strawberry 실험 아래 '지금 AI에게 그대로 물어보면?' 표는 지금 모델이 strawberry는 생각 없이
 토큰 3개로 맞히고, 흔히 묻지 않는 긴 단어의 글자 세기는 보이지 않는 생각에 수백 토큰을 쓴 뒤 맞힌다는
-실측값입니다(`js/tokens/app.js`의 `ASKED_NOW`).
+실측값입니다(`js/tokens/measured.js`의 `ASKED_NOW`, 테스트가 '만든 토큰' 범위를 잰 값과 대조).
 한국어·영어 모형 막대 아래에는 실제 토크나이저(tiktoken cl100k_base·o200k_base)로 같은 뜻 문장 여섯 쌍을
 잰 합계(98 대 51, 65 대 51)가 붙어 있습니다(`js/tokens/measured.js`).
 
@@ -98,7 +98,8 @@ Artificial Analysis AA-Omniscience의 정답 비율·환각률을 100문제 기�
 그 아래 **'풀이를 한 줄씩 적으면?'**은 같은 곱셈을 '한 줄 적기'로 여섯 줄(자리별로 나누기 → 부분곱 넷 → 더하기)
 적어 가며 정답에 닿는 구역입니다(`STEPWISE`, 테스트가 줄마다 BigInt로 검산).
 '지금 AI에게 그대로 물어보면?' 표는 지금 모델이 12 + 34는 토큰 3개로, 큰 곱셈은 보이지 않는 풀이를
-수백~수천 토큰 적은 뒤 맞힌다는 실측값입니다(`js/calc/data.js`의 `ASKED_NOW`, 테스트가 정답 표시를 실제 계산으로 검산).
+수백~수천 토큰 적은 뒤 맞힌다는 실측값입니다(`js/calc/data.js`의 `ASKED_NOW`, 테스트가 정답 표시를 실제 계산으로 검산하고
+'만든 토큰' 범위를 잰 값과 대조).
 
 ### 프롬프트의 비밀 (`prompt.html`)
 
@@ -328,7 +329,7 @@ js/
   ui/icons.js           선 아이콘(Heroicons, 선 굵기 1.8)과 파일 확장자 배지 — 화면에 이모지 대신 씀
   tokens/app.js         토큰의 비밀 시작점
   tokens/tokenizer.js   규칙 기반 교육용 토크나이저 (순수 함수)
-  tokens/measured.js    실제 토크나이저로 잰 한국어·영어 토큰 수(tiktoken, 같은 뜻 여섯 쌍)
+  tokens/measured.js    실제 토크나이저로 잰 한국어·영어 토큰 수(tiktoken, 같은 뜻 여섯 쌍)·지금 모델에 물어본 결과(ASKED_NOW)
   hallucination/app.js  환각의 비밀 시작점
   hallucination/data.js 진짜/가짜 질문 확률표 + 자료를 붙인 질문(GROUNDED) + 지금 모델에 물어본 결과·지식 문제 성적
   calc/app.js           계산의 비밀 시작점
@@ -362,9 +363,10 @@ js/
   usage/data.js         나라별 사용 통계 (Anthropic Economic Index 스냅숏)
 tests/
   smoke.test.mjs        엔진·데이터 검증 (node tests/smoke.test.mjs)
-  tokens.test.mjs       토크나이저 검증 (node tests/tokens.test.mjs)
+  tokens.test.mjs       토크나이저·지금 모델 답의 토큰 범위 검증 (node tests/tokens.test.mjs)
   hallucination.test.mjs 환각 시나리오·지금 모델 결과 검증 (node tests/hallucination.test.mjs)
-  calc.test.mjs         계산 시나리오·지금 모델 답의 정답 검산 (node tests/calc.test.mjs)
+  calc.test.mjs         계산 시나리오·지금 모델 답의 정답 검산·토큰 범위 (node tests/calc.test.mjs)
+  _tokenRange.mjs       '만든 토큰' 글자가 잰 값(measured)을 모두 담는지 보는 도우미 (calc·tokens 테스트가 씀)
   prompt.test.mjs       프롬프트 시나리오 검증 (node tests/prompt.test.mjs)
   context.test.mjs      대화 각본 검증 (node tests/context.test.mjs)
   multimodal.test.mjs   조각 계산·목소리 모형·시나리오 구조 검증 (node tests/multimodal.test.mjs)
@@ -399,7 +401,7 @@ docs/
 | `js/models/data.js` | 가격, 상대 속도 등급 | Anthropic 공식 문서 [Models overview](https://platform.claude.com/docs/en/about-claude/models/overview) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) |
 | `js/models/data.js` | 성능 지수, 출력 속도, 노력 단계별 점수·시험 토큰 | [Artificial Analysis](https://artificialanalysis.ai) 모델별 페이지 `/models/<모델 ID>`(최대 노력). 노력 단계는 주소 끝에 `-low` `-medium` `-high` `-xhigh`. 페이지 글의 "scores N on the Artificial Analysis Intelligence Index", "it generated N M tokens", Output Speed. 값은 날마다 조금씩 움직입니다 |
 | `js/hallucination/data.js` `KNOWLEDGE_NOW` | 지식 문제 정답 비율·환각률 | [AA-Omniscience](https://artificialanalysis.ai/evaluations/omniscience) (`accuracy`, `hallucinationRate`) |
-| `js/hallucination/data.js` `ASKED_NOW`·`SUBTLE_NOW`, `js/calc/data.js` `ASKED_NOW`, `js/tokens/app.js` `ASKED_NOW` | 지금 모델에 그대로 물어본 답과 만든 토큰 수 | 아래 '다시 묻는 법' |
+| `js/hallucination/data.js` `ASKED_NOW`·`SUBTLE_NOW`, `js/calc/data.js` `ASKED_NOW`, `js/tokens/measured.js` `ASKED_NOW` | 지금 모델에 그대로 물어본 답과 만든 토큰 수 | 아래 '다시 묻는 법' |
 | `multimodal.html`, `docs/multimodal-chapter.md` | 이미지·음성 근거 문서 확인일 | Claude Vision, OpenAI 이미지·음성 문서 |
 | `context.html` | context rot 공식 문서 확인일 | [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) |
 | `js/tokens/measured.js` | 실제 토크나이저로 잰 한국어·영어 토큰 수 | tiktoken으로 다시 잼(문장 여섯 쌍은 파일 안). 교재 just-genai 02-3 그래프와 같은 측정 |
@@ -407,7 +409,10 @@ docs/
 
 **다시 묻는 법** (모델이 바뀌었을 때): Claude Code CLI로 도구 없이, 기본 노력으로 묻고 JSON을 남깁니다.
 `usage.output_tokens`에 화면에 보이지 않는 생각 토큰까지 들어 있습니다. 같은 질문도 물을 때마다 답과
-토큰 수가 달라지므로 두세 번 묻고 범위로 적으며, 원문(JSON)은 따로 보관합니다.
+토큰 수가 달라지므로(같은 12자리 곱셈이 1,507~2,839개로 두 배 가까이 갈렸습니다) 다섯 번쯤 묻습니다.
+잰 값은 그 줄의 `measured`에 모두 남기고, 화면의 범위('1,500~3,000개', '200개 안팎')는 그 값을 모두 담게 적습니다.
+`calc.test.mjs`·`tokens.test.mjs`가 범위가 잰 값을 모두 담는지, 지나치게 넓지 않은지 검사합니다(`tests/_tokenRange.mjs`).
+원문(JSON)은 따로 보관합니다.
 
 ```bash
 claude -p --model claude-haiku-5-5 --tools "" --strict-mcp-config --setting-sources "" \

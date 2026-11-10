@@ -5,31 +5,8 @@ import { $, el, tokenHue, formatNumber } from '../utils.js';
 import { tokenize } from './tokenizer.js';
 import { initConcepts } from '../ui/concepts.js';
 import { renderAskedTable } from '../ui/nowTable.js';
-import { MEASURED_KO_EN, ratio } from './measured.js';
-
-/**
- * 지금 모델에 그대로 물어본 결과.
- * 2026-11-10, Claude Haiku 5.5에 Claude Code CLI(claude -p --output-format json)로
- * 도구 없이, 기본 노력으로 "…몇 개야? 숫자만 답해 줘."라고 한 번씩 물어 받은 답과 usage.output_tokens.
- * output_tokens에는 화면에 보이지 않는 생각 토큰이 함께 들어 있다.
- *   strawberry: 3개(두 번 모두) · 긴 단어: 361·401개. 원자료: 위니버시티 작업 공간
- *   .local-validation/fable-261110/llmplay/model-answers/out3-json/*.json
- * 같은 날 Fable 5.2도 둘 다 맞혔다. strawberry는 Sonnet 5.5·Opus 5.5도 3이라고 답했다.
- */
-const ASKED_NOW = {
-  checked: '2026년 11월 10일',
-  model: 'Claude Haiku 5.5',
-  rows: [
-    { q: 'strawberry에 r이 몇 개야?', a: '3', ok: true, tokens: '3개', note: '생각 없이 바로 답했어요' },
-    {
-      q: 'pneumonoultramicroscopicsilicovolcanoconiosis에 o가 몇 개야?',
-      a: '9',
-      ok: true,
-      tokens: '360~400개',
-      note: '45글자짜리 긴 단어예요. 이 단어의 o를 세는 문제는 흔하지 않아서, 보이지 않는 생각을 거쳐 답했어요',
-    },
-  ],
-};
+// 실측값: 한국어·영어 토큰 수(MEASURED_KO_EN), 지금 모델에 그대로 물어본 결과(ASKED_NOW) — 원자료와 잰 날은 measured.js
+import { MEASURED_KO_EN, ratio, ASKED_NOW } from './measured.js';
 
 /** 입력창에 바로 넣어 볼 수 있는 예시 문장들 */
 const PRESETS = [
@@ -189,7 +166,7 @@ function initAskedNow() {
   renderAskedTable($('#now-asked'), ASKED_NOW.rows, { q: '물어본 것', a: '받은 답', tokens: '만든 토큰' });
   $('#now-asked-source').textContent =
     `${ASKED_NOW.checked}에 ${ASKED_NOW.model}에 도구 없이 "숫자만 답해 줘"라고 물어 잰 값이에요. ` +
-    '토큰 수는 답으로 내보낸 것과 화면에 보이지 않는 생각을 합친 수예요.';
+    '토큰 수는 답으로 내보낸 것과 화면에 보이지 않는 생각을 합친 수이고, 물을 때마다 달라서 다음 날까지 여러 번 잰 범위로 적었어요.';
 }
 
 initPlayground();

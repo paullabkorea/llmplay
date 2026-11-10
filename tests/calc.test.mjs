@@ -94,15 +94,22 @@ for (const scenario of [CALC_TWIN.easy, CALC_TWIN.hard]) {
     '48,372 × 2,917': 48372n * 2917n,
     '483,729,174,856 × 917,485,672,931': 483729174856n * 917485672931n,
   };
+  const { tokenRangeProblem } = await import('./_tokenRange.mjs');
   for (const row of ASKED_NOW.rows) {
     if (!(row.q in truth)) { fail(`검산표에 없는 문제: ${row.q}`); continue; }
     const right = String(truth[row.q]) === digits(row.a);
     if (right !== Boolean(row.ok)) fail(`${row.q}: 받은 답 ${row.a}의 정답 표시가 실제와 다름`);
+    // '만든 토큰' 글자가 원자료(JSON)로 남은 잰 값을 모두 담아야 한다(2차 검토 지적 1: 다시 재면 범위를 벗어났다)
+    const problem = tokenRangeProblem(row.tokens, row.measured);
+    if (problem) fail(`${row.q}: ${problem}`);
   }
   const html = readFileSync(new URL('../calc.html', import.meta.url), 'utf8');
   for (const id of ['now-asked', 'now-asked-source']) {
     if (!html.includes(`id="${id}"`)) fail(`calc.html에 #${id} 자리가 없음`);
   }
+  // 같은 질문의 토큰 수는 많게는 두 배 가까이 갈렸다(12자리 곱셈 1,507~2,839). '조금씩'이라고 줄여 말하지 않는다
+  const calcApp = readFileSync(new URL('../js/calc/app.js', import.meta.url), 'utf8');
+  if (calcApp.includes('조금씩 달라서')) fail('calc/app.js 출처 줄: 토큰 수가 "조금씩" 달라진다고 적음(실제로는 두 배 가까이)');
   console.log(`지금 모델에 물어본 계산 ${ASKED_NOW.rows.length}개: 정답 표시 검산 완료`);
 
   // 8) 출처를 찾지 못한 주장을 다시 쓰지 않는다.

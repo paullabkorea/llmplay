@@ -134,7 +134,8 @@ initDigitSim({
 renderAskedTable($('#now-asked'), ASKED_NOW.rows, { q: '문제', a: '받은 답', tokens: '만든 토큰' });
 $('#now-asked-source').textContent =
   `${ASKED_NOW.checked}에 ${ASKED_NOW.model}에 계산 도구 없이 "답만 숫자로"라고 물어 잰 값이에요. ` +
-  '토큰 수는 답으로 내보낸 것과 화면에 보이지 않는 생각을 합친 수이고, 물을 때마다 조금씩 달라서 여러 번 잰 범위로 적었어요. ' +
+  '토큰 수는 답으로 내보낸 것과 화면에 보이지 않는 생각을 합친 수이고, 물을 때마다 달라서(많게는 두 배 가까이) ' +
+  '다음 날까지 여러 번 잰 범위로 적었어요. ' +
   '같은 날 Sonnet 5.5, Opus 5.5, Fable 5.2도 두 곱셈을 모두 맞혔어요.';
 
 initConcepts($('#concept-row'));

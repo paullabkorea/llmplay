@@ -57,9 +57,15 @@ if (tokenize('   ').length !== 0) fail('공백이 토큰을 만듦');
   for (const id of ['now-asked', 'now-asked-source']) {
     if (!html.includes(`id="${id}"`)) fail(`tokens.html에 #${id} 자리가 없음`);
   }
-  const app = readFileSync(new URL('../js/tokens/app.js', import.meta.url), 'utf8');
+  const { ASKED_NOW } = await import('../js/tokens/measured.js');
   const word = 'pneumonoultramicroscopicsilicovolcanoconiosis';
-  if (!app.includes(word)) fail('낯선 긴 단어 예시가 app.js에 없음');
+  if (!ASKED_NOW?.rows.some((r) => r.q.includes(word))) fail('낯선 긴 단어 예시가 ASKED_NOW(js/tokens/measured.js)에 없음');
+  // '만든 토큰' 글자가 원자료(JSON)로 남은 잰 값을 모두 담아야 한다(2차 검토 지적 1: 다시 재면 범위를 벗어났다)
+  const { tokenRangeProblem } = await import('./_tokenRange.mjs');
+  for (const row of ASKED_NOW?.rows ?? []) {
+    const problem = tokenRangeProblem(row.tokens, row.measured);
+    if (problem) fail(`${row.q}: ${problem}`);
+  }
   if (word.length !== 45 || [...word].filter((c) => c === 'o').length !== 9) fail('낯선 단어의 글자 수(45)나 o의 개수(9)가 화면 문구와 다름');
   if ([...'strawberry'].filter((c) => c === 'r').length !== 3) fail('strawberry의 r 개수');
 }
