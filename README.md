@@ -1,12 +1,18 @@
 # llmplay — AI는 어떻게 다음 단어를 맞출까?
 
-> 서비스 주소(예정): https://llmplay.weniv.co.kr
+> 서비스 주소: https://llmplay.weniv.co.kr (`main`에 push하면 GitHub Pages로 바로 반영)
 
 중학생·고등학생·대학생 비전공자를 위한 **LLM(거대 언어 모델) 원리 시각화 시뮬레이션**입니다.
 문장이 토큰으로 잘리고 → 숫자로 바뀌고 → 신경망(수많은 다이얼)을 통과해 → 다음 단어가
 **확률로 예측**되고 → 하나가 뽑혀 문장에 붙는 과정을 애니메이션으로 보여줍니다.
+위니브 교안(위니버시티 교재)이 수업 중에 이 페이지들을 엽니다.
 
 순수 HTML/CSS/JavaScript(ES 모듈)로만 만들어져 빌드 과정 없이 GitHub Pages에 바로 배포됩니다.
+
+시뮬레이션은 **원리를 보여 주는 모형**입니다. 지금 모델은 시연 속 실수(세종대왕 스마트폰,
+strawberry, 큰 수 곱셈)를 그대로 하지 않으므로, 환각·계산·토큰 페이지에는 오늘 모델에 그대로
+물어본 결과를 보여 주는 **'지금 AI에게 그대로 물어보면?'** 구역이 붙어 있습니다. 글을 고칠 때도
+"한 번에 뽑으면 이렇게 되고, 지금 모델은 이런 요령으로 돌아간다. 원리는 같다"의 꼴을 지킵니다.
 
 ## 프로젝트 배경과 목표
 
@@ -49,6 +55,9 @@ ____                                       비빔밥  █ 14% …
 틀리는 이유(사람은 글자 10개를 보지만 AI는 번호 3개를 받음), 같은 뜻인데
 한국어가 영어보다 토큰을 더 쓰는 비교를 담았습니다. 토크나이저는 실제 BPE가
 아니라 `js/tokens/tokenizer.js`의 규칙 기반 교육용 모형입니다.
+strawberry 실험 아래 '지금 AI에게 그대로 물어보면?' 표는 지금 모델이 strawberry는 생각 없이
+토큰 3개로 맞히고, 흔히 묻지 않는 긴 단어의 글자 세기는 보이지 않는 생각에 수백 토큰을 쓴 뒤 맞힌다는
+실측값입니다(`js/tokens/app.js`의 `ASKED_NOW`).
 
 ### 환각의 비밀 (`hallucination.html`)
 
@@ -58,6 +67,11 @@ ____                                       비빔밥  █ 14% …
 막대가 당당하게 움직이고, "그런 건 없어요"의 확률은 6%뿐이라 기계는 대부분
 그럴듯한 이름과 가짜 연도를 지어냅니다. 끝나면 두 답의 평균 확신도가 거의
 같았다는 평결이 나옵니다. 시나리오는 `js/hallucination/data.js`에서 수정합니다.
+
+아래 '지금 AI에게 그대로 물어보면?'은 세 칸입니다. ① 달라진 것: 시뮬레이션의 질문을 지금 Claude
+모델에 그대로 물으면 "없다"고 답한다(`ASKED_NOW`, 인용마다 어느 모델의 문장인지 밝힘). ② 그대로인 것:
+Artificial Analysis AA-Omniscience의 정답 비율·환각률을 100문제 기준 막대로(`KNOWLEDGE_NOW`).
+③ 그럴듯한 숫자: 같은 질문(한글날이 공휴일이 아니었던 기간)을 세 번 물어 두 번 틀린 실제 답(`SUBTLE_NOW`).
 
 ### 계산의 비밀 (`calc.html`)
 
@@ -69,6 +83,8 @@ ____                                       비빔밥  █ 14% …
 필요해요"의 확률은 6%뿐입니다. 아래에는 숫자 앞에 자리를 하나씩 붙일 때마다
 자릿수 묶음과 토큰 묶음이 어긋나는 것을 보는 실험(`js/calc/digits.js`)이
 있습니다. 시나리오는 `js/calc/data.js`에서 수정합니다.
+'지금 AI에게 그대로 물어보면?' 표는 지금 모델이 12 + 34는 토큰 3개로, 큰 곱셈은 보이지 않는 풀이를
+수백~수천 토큰 적은 뒤 맞힌다는 실측값입니다(`js/calc/data.js`의 `ASKED_NOW`, 테스트가 정답 표시를 실제 계산으로 검산).
 
 ### 프롬프트의 비밀 (`prompt.html`)
 
@@ -93,10 +109,12 @@ ____                                       비빔밥  █ 14% …
 보여 주고, 각본이 진행될수록 토큰 게이지와 "AI의 집중력" 게이지가 변합니다.
 누적 토큰이 **1만을 넘으면** "요약만 들고 새 대화를 시작하는 게 유리하다"는
 배너가 떠서 직접 체험할 수 있습니다. 시뮬레이터 아래에는 이 현상을 실제로
-측정한 NoLiMa 벤치마크 그래프(출처: arXiv:2502.05167)를 함께 보여 줍니다.
+측정한 NoLiMa 벤치마크 그래프(출처: arXiv:2502.05167, 2025년 초 연구)와, 지금 공식 문서의
+context rot 설명을 함께 보여 줍니다. 핵심 개념의 '창이 100만 토큰인데 왜 1만에서 경고할까?'가
+1만 토큰 선이 교육용으로 작게 잡은 선임을 밝힙니다.
 
 각본(대화 내용·토큰 수)은 `js/context/data.js`에서만 수정하면 됩니다.
-토큰 수는 실제 토크나이저 계산이 아니라 교육용 연출 숫자입니다.
+토큰 수는 실제 토크나이저 계산이 아니라 교육용 연출 숫자이고, 교안 캡처와 묶여 있어 바꾸지 않습니다.
 
 ### 학습의 비밀 (`training.html`)
 
@@ -106,7 +124,8 @@ ____                                       비빔밥  █ 14% …
 모드에서만 다이얼이 움직입니다. 다이얼이 추상적으로 느껴지지 않도록,
 다이얼을 클릭하면 돋보기 카드에 그 다이얼이 품은 수식 속 숫자
 (`출력 = 입력 × +0.483 + …`)가 보이고, 훈련 모드에서는 이 숫자가
-실시간으로 고쳐지는 모습이 나타납니다.
+실시간으로 고쳐지는 모습이 나타납니다. 핵심 개념에서 메모리·지난 대화 검색은 적어 둔 내용을
+새 묶음에 다시 넣는 장치이고, 내 대화가 다음 모델의 훈련 재료가 될 수는 있다(설정에서 정함)는 점을 다룹니다.
 
 ### 이미지·음성의 비밀 (`multimodal.html`)
 
@@ -126,33 +145,40 @@ ____                                       비빔밥  █ 14% …
    수십 배 쓰며, 글은 정확합니다.
 
 데모 아래에 '그래서 어떻게 할까요?'(플랫폼 고를 때 확인할 것, AI에게 정보 줄 때는 글로),
-핵심 개념 팝오버, 근거로 삼은 공식 문서 목록(확인일 2026-09-13)이 이어집니다.
+핵심 개념 팝오버, 근거로 삼은 공식 문서 목록(확인일 2026-11-10)이 이어집니다.
 수업 흐름과 확인 질문은 [장 구성안](docs/multimodal-chapter.md)에 있습니다.
 조각 64개·숫자 3개는 교육용 모형이며 답변도 미리 써 둔 예시입니다.
 검증은 `node tests/multimodal.test.mjs`로 실행합니다.
 
 ### 모델의 비밀 (`models.html`)
 
-**"AI는 다 똑같다"는 착각**을 푸는 페이지입니다. 네 개의 데모가 있습니다.
+**"AI는 다 똑같다"는 착각**을 푸는 페이지입니다. 다섯 개의 데모가 있습니다
+(2026-11-10 기준 Claude Haiku 5.5 · Sonnet 5.5 · Opus 5.5 · Fable 5.2).
 
 1. **크기가 다른 모델들**: 모델을 고르면 다이얼 판이 그 크기만큼 채워지고,
    "다이얼 10배마다 점수도 10배?"의 기대 직선과 실제로는 완만해지는 성능
    곡선을 대비해 보여 줍니다.
-2. **가격 비교**: 모델별 입력/출력 토큰 가격을 세로 막대로 비교합니다.
+2. **가격 비교**: 모델별 입력/출력 토큰 가격을 세로 막대로 비교합니다(가장 싼 모델과 가장 비싼 모델 80배).
 3. **성능과 속도**: 성능 지수 막대와, 실제로 잰 출력 속도로 1초 동안 토큰을
    만드는 경주 애니메이션으로 "작은 모델이 빠른 이유"를 보여 줍니다.
    지수와 속도는 [Artificial Analysis](https://artificialanalysis.ai/ko)에서 가져오며,
-   페이지 끝에서 다른 회사 모델과 직접 비교해 보도록 안내합니다.
-4. **작업에 맞는 모델 고르기**: 작업(맞춤법 고치기 ~ 긴 자동화 작업)을
+   페이지 끝에서 다른 회사 모델과 직접 비교해 보도록 안내합니다. 지금은 가장 비싼 모델이
+   점수도 1등이지만 값만큼 오르지는 않고, 한 세대 전(Fable 5.1)에는 더 싼 모델보다 낮았다는
+   사례를 `PREVIOUS_TOP` 데이터로 함께 보여 줍니다.
+4. **같은 모델도 '노력'에 따라 달라져요**: 노력(낮음·중간·높음·엑스트라·최대) 다섯 단계마다
+   성능 지수와 시험에 쓴 토큰을 막대로 보여 주고, 큰 모델을 가볍게 쓴 것과 작은 모델을 끝까지
+   밀어붙인 것의 값을 견줍니다. 고를 것은 모델 하나가 아니라 모델과 노력의 조합입니다.
+5. **작업에 맞는 모델 고르기**: 작업(맞춤법 고치기 ~ 긴 자동화 작업)을
    고르면 모델별 1,000회 비용과 "충분한 성능 중 가장 저렴한" 추천이 나옵니다.
 
-모델 가격·성능 지수·속도·작업 목록은 `js/models/data.js`에서만 수정하면 됩니다.
+모델 가격·성능 지수·속도·노력 단계·작업 목록은 `js/models/data.js`에서만 수정하면 됩니다.
 페이지 문구 속 숫자(가격 차이 배수, 점수 범위, 확인일 등)는 `js/models/logic.js`가
-데이터에서 계산해 `data-fill` 자리에 채우므로 HTML을 따로 고칠 필요가 없습니다.
-데이터를 바꾼 뒤 `node tests/models.test.mjs`를 돌리면 "가장 비싼 모델이 1등이
-아니다" 같은 문구 속 주장이 여전히 맞는지, 작업별 추천이 쉬운 것부터 차례로
-커지는지 확인합니다. 다이얼 수는 실제 파라미터 수가 아니라 상대 크기만 나타내는
-교육용 어림값입니다.
+데이터에서 계산해 `data-fill` 자리에 채웁니다. 다만 스크립트가 돌기 전 화면과 검색 엔진을 위해
+HTML에도 같은 글자를 미리 적어 두므로, 데이터를 바꾸면 그 글자도 맞춰야 합니다.
+`node tests/models.test.mjs`가 `data-fill` 자리에 적힌 글자가 데이터와 같은지까지 대조하고,
+"지금은 가장 비싼 모델이 1등", "값 차이가 점수 차이보다 훨씬 크다", "한 세대 전 최상위 모델은
+더 싼 모델보다 낮았다" 같은 문구 속 주장과 작업별 추천 순서가 여전히 맞는지 확인합니다.
+다이얼 수는 실제 파라미터 수가 아니라 상대 크기만 나타내는 교육용 어림값입니다.
 
 ### 에이전트의 비밀 (`agent.html`)
 
@@ -176,10 +202,19 @@ ____                                       비빔밥  █ 14% …
 키보드 ←/→로 앞뒤 단계를 오갈 수 있습니다. 결과물 그림을 누르면 실제 파일(PDF·HTML·Excel)이
 열리고, '실제 파일을 열어 보세요' 섹션에서 여섯 가지를 한꺼번에 볼 수 있습니다.
 
-데모 아래에 '무엇이 달라졌나요'(AI의 시대 vs Agent의 시대: 파일·규칙·결과·단계가
+데모 카드 아래 **'Agent 안에서는 무슨 일이 벌어질까요?'**(`js/agent/loop.js`)는 데모 1의
+"모아줘"를 안에서 봅니다. 단추를 누를 때마다 한 바퀴씩 ① 모델이 쓴 글(도구 호출문) → ② Agent
+프로그램이 실제로 실행 → ③ 결과를 묶음에 붙여 다시 보냄이 쌓이고, 호출문이 없는 글이 나오면 끝납니다.
+메일 첨부는 MCP로 연결한 도구로 찾고, 이름만 비슷한 파일은 열어 보고 뺍니다. 오른쪽에는 바퀴마다
+처음부터 전부 다시 보내는 묶음과 토큰 합계가 보입니다. 바퀴와 토큰 어림값은 `js/agent/data.js`의
+`AGENT_LOOP`에 있습니다.
+
+그 아래로 '무엇이 달라졌나요'(AI의 시대 vs Agent의 시대: 파일·규칙·결과·단계가
 누구 손에 있는지), '그때와 지금'(같은 결과물에 걸리던 시간 비교), 'Skill이 뭔가요'
 (폴더 구조와 만들기 전 세 가지 질문, 위니브가 쓰는 Skill 아홉 가지), 핵심 개념
-팝오버가 이어집니다. 결과물 그림 여섯 장은 위니브 전자책 『에센셜 Claude Skill』
+팝오버(맥락, Agent, 도구 호출, MCP, Skill, 파이프라인, 사람의 일)가 이어집니다. 사람의 일은
+"만들고 점검하는 일은 Agent에게, 사람은 무엇을 만들지 정하고 결과를 써 보고 판단한다"로 씁니다.
+결과물 그림 여섯 장은 위니브 전자책 『에센셜 Claude Skill』
 2장의 공개 샘플 화면이고(`assets/agent/`), 작업 기록과 걸린 시간은 흐름을 보여
 주기 위한 예시입니다. 검증은 `node tests/agent.test.mjs`로 실행합니다.
 
@@ -188,8 +223,11 @@ ____                                       비빔밥  █ 14% …
 전 세계 사람들이 AI를 실제로 어떻게 쓰는지 보는 페이지입니다. 클릭할 수 있는
 세계 지도(전체 사용량/인구 대비 토글, 나라별 상세)와 한국 vs 세계 비교(용도·
 협업 방식 차트, 인기 요청 TOP 5)를 담았습니다. 데이터는 Anthropic Economic
-Index의 일주일 스냅숏(2025년 11월 13~20일, Claude 대화 약 100만 건)이며
-`js/usage/data.js`에서 관리합니다.
+Index의 일주일 스냅숏(2025년 11월 13~20일, Claude.ai Free·Pro·Max 대화 약 100만 건)이며
+`js/usage/data.js`에서 관리합니다. 그 뒤에 나온 보고서(2026년 3월 보고서, 2026년 2월 자료 등)로
+바꾸는 일은 이 숫자와 캡처를 쓰는 교재와 같은 날 하기로 하고 아직 하지 않았습니다.
+`js/usage/data.js`를 만든 스크립트는 이 저장소에 없습니다(원자료는
+[Hugging Face Anthropic/EconomicIndex](https://huggingface.co/datasets/Anthropic/EconomicIndex)의 `aei_raw_claude_ai_<기간>.csv`).
 
 ## 로컬에서 실행하기
 
@@ -205,11 +243,14 @@ npx serve .
 
 그다음 브라우저에서 `http://localhost:8000` 접속. (VS Code의 Live Server 확장도 좋습니다.)
 
-## GitHub Pages 배포
+## 배포
 
-1. 이 폴더를 GitHub 저장소로 푸시
-2. 저장소 **Settings → Pages → Source**에서 `main` 브랜치의 `/ (root)` 선택
-3. 잠시 후 `https://<계정명>.github.io/<저장소명>/` 에서 접속 가능
+GitHub Pages가 `main` 브랜치의 `/ (root)`를 그대로 내보내고, `CNAME`이 주소를
+`llmplay.weniv.co.kr`로 묶습니다. 빌드·환경 변수가 없어서 **`main`에 push하는 순간 1~2분 안에 운영**입니다.
+
+- 작업은 브랜치(또는 worktree)에서 하고, 테스트와 화면 확인을 마친 뒤 `main`에 합칩니다.
+- 교안이 수업 중에 이 페이지들을 열므로 **수업 시간에는 push하지 않습니다.**
+- 되돌릴 때는 `git revert` 후 push합니다(강제 push 하지 않음).
 
 ## 폴더 구조
 
@@ -236,9 +277,10 @@ assets/
 css/
   base.css              색상 변수(Tailwind 팔레트 기준 라이트 테마), 리셋, 폰트
   layout.css            페이지 큰 틀(내비게이션, 3단 배치, 반응형)
-  components.css        토큰 칩, 확률 막대, 버튼 등 부품
+  components.css        토큰 칩, 확률 막대, 버튼, 선 아이콘(.ic)·파일 배지(.file-badge) 등 부품
   tokens.css            '토큰의 비밀' 페이지 전용 스타일
   twin.css              트윈 시뮬레이터 스타일 ('환각의 비밀'·'계산의 비밀' 공용)
+  now.css               '지금 AI에게 그대로 물어보면?' 구역 ('토큰'·'환각'·'계산' 공용)
   calc.css              '계산의 비밀' 페이지 전용 스타일
   prompt.css            '프롬프트의 비밀' 페이지 전용 스타일
   context.css           '대화의 비밀' 페이지 전용 스타일
@@ -251,7 +293,7 @@ js/
   app.js                첫 페이지 시작점 — 엔진과 UI를 연결
   nav.js                상단 내비게이션(페이지 드롭다운) — 전 페이지 공용
   config.js             단계 시간, 캔버스 설정 등 상수
-  utils.js              공용 도우미 함수
+  utils.js              공용 도우미 함수 (요소 만들기, 숫자 쓰기, 조사 고르기 josa)
   data/scenarios.js     예시 문장(확률표) 데이터 — 문장 추가는 여기서
   core/model.js         장난감 언어 모델(확률 계산·온도·샘플링)
   core/stepPlayer.js    단계 재생 상태 기계 (reset/step/done, next/prev) — 단계 재생 페이지 공용
@@ -264,12 +306,14 @@ js/
   ui/typeFx.js          타자 효과와 연출 취소 (여러 페이지 공용)
   ui/controls.js        버튼·슬라이더 조작부
   ui/twinSim.js         두 질문 동시 재생 연출 ('환각의 비밀'·'계산의 비밀' 공용)
+  ui/nowTable.js        '지금 AI에게 그대로 물어보면?' 표 (여러 페이지 공용)
+  ui/icons.js           선 아이콘(Heroicons, 선 굵기 1.8)과 파일 확장자 배지 — 화면에 이모지 대신 씀
   tokens/app.js         토큰의 비밀 시작점
   tokens/tokenizer.js   규칙 기반 교육용 토크나이저 (순수 함수)
   hallucination/app.js  환각의 비밀 시작점
-  hallucination/data.js 진짜/가짜 질문 확률표 — 시나리오 수정은 여기서
+  hallucination/data.js 진짜/가짜 질문 확률표 + 지금 모델에 물어본 결과·지식 문제 성적
   calc/app.js           계산의 비밀 시작점
-  calc/data.js          쉬운/어려운 계산 확률표 — 시나리오 수정은 여기서
+  calc/data.js          쉬운/어려운 계산 확률표 + 지금 모델에 물어본 결과
   calc/digits.js        자릿수 묶음 vs 토큰 묶음 어긋남 실험
   prompt/app.js         프롬프트의 비밀 시작점
   prompt/data.js        앞글 변형·방향 확률·숨은 쪽지·조립 재료 — 시나리오 수정은 여기서
@@ -289,23 +333,24 @@ js/
   multimodal/model.js   조각 평균 색, 시간 조각 세기, 목소리 모형 (순수 함수)
   models/app.js         모델의 비밀 시작점
   models/logic.js       비용·추천·문구 숫자 계산 (DOM 없음, 테스트에서도 사용)
-  models/data.js        모델 가격·성능 지수·작업 목록 — 가격 갱신은 여기서
+  models/data.js        모델 가격·성능 지수·속도·노력 단계·작업 목록 — 갱신은 여기서
   agent/app.js          에이전트의 비밀 시작점 (조작부·말풍선·패널 안 굴리기·아래쪽 읽을거리)
-  agent/data.js         파일·질문지·결과물(실제 파일 목록)·그때와 지금 — 문구 수정은 여기서
+  agent/data.js         파일·질문지·결과물(실제 파일 목록)·그때와 지금·안에서 보는 반복(AGENT_LOOP)
   agent/parts.js        책상·폴더·질문지·Skill 카드 같은 화면 부품
   agent/scenarios.js    데모 3개의 단계 설명과 세 패널 그리기
+  agent/loop.js         'Agent 안에서는 무슨 일이 벌어질까요?' — 도구 호출의 반복과 묶음
   usage/app.js          사용 통계 시작점
   usage/data.js         나라별 사용 통계 (Anthropic Economic Index 스냅숏)
 tests/
   smoke.test.mjs        엔진·데이터 검증 (node tests/smoke.test.mjs)
   tokens.test.mjs       토크나이저 검증 (node tests/tokens.test.mjs)
-  hallucination.test.mjs 환각 시나리오 검증 (node tests/hallucination.test.mjs)
-  calc.test.mjs         계산 시나리오 검증 (node tests/calc.test.mjs)
+  hallucination.test.mjs 환각 시나리오·지금 모델 결과 검증 (node tests/hallucination.test.mjs)
+  calc.test.mjs         계산 시나리오·지금 모델 답의 정답 검산 (node tests/calc.test.mjs)
   prompt.test.mjs       프롬프트 시나리오 검증 (node tests/prompt.test.mjs)
   context.test.mjs      대화 각본 검증 (node tests/context.test.mjs)
   multimodal.test.mjs   조각 계산·목소리 모형·시나리오 구조 검증 (node tests/multimodal.test.mjs)
-  agent.test.mjs        결과물 그림·질문지·각본 구조·단계 재생기 앞뒤 이동 검증 (node tests/agent.test.mjs)
-  models.test.mjs       모델 데이터 순서·추천 결과·문구 속 주장 검증 (node tests/models.test.mjs)
+  agent.test.mjs        결과물 그림·질문지·각본 구조·단계 재생기·도구 호출 반복·화면 이모지 검증 (node tests/agent.test.mjs)
+  models.test.mjs       모델 데이터 순서·노력 단계·추천 결과·문구 속 주장·HTML에 미리 적은 숫자 검증 (node tests/models.test.mjs)
 docs/
   multimodal-chapter.md 이미지·음성의 비밀 수업 흐름·확인 질문·교사용 주의
 ```
@@ -319,8 +364,36 @@ docs/
   `data.js`에 모여 있습니다. 내용을 바꿀 때 코드는 건드릴 필요가 없습니다.
 - **새 예시 문장 추가**: `js/data/scenarios.js`에 같은 형식으로 항목을 하나 추가하면 끝.
 - **속도·크기 조절**: 애니메이션 시간, 다이얼 개수 등은 전부 `js/config.js`에 있습니다.
-- **시간이 지나면 낡는 데이터**: `js/models/data.js`(모델 가격·성능, 확인일 명시)와
-  `js/usage/data.js`(주간 통계 스냅숏)는 실제 세상의 숫자라 주기적으로 갱신이 필요합니다.
+- **화면에 이모지를 쓰지 않습니다**: 파일 종류는 확장자 글자 배지, 폴더·위치·그림·소리 같은 뜻은
+  `js/ui/icons.js`의 선 아이콘으로 씁니다. ✓ ✗ 같은 글자 기호는 괜찮습니다. `tests/agent.test.mjs`가
+  에이전트·이미지 페이지 파일을 검사합니다. (`assets/agent/files/`는 위니브가 실제로 만든 결과물 원본이라 손대지 않습니다.)
+
+### 시간이 지나면 낡는 데이터와 갱신 방법
+
+실제 세상의 숫자라 모델이 바뀌면 다시 확인해야 합니다. 넣는 날 다시 읽고, 화면에 적힌 확인일도 함께 고칩니다.
+
+| 파일 | 무엇 | 다시 확인하는 곳 |
+|---|---|---|
+| `js/models/data.js` | 가격, 상대 속도 등급 | Anthropic 공식 문서 [Models overview](https://platform.claude.com/docs/en/about-claude/models/overview) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) |
+| `js/models/data.js` | 성능 지수, 출력 속도, 노력 단계별 점수·시험 토큰 | [Artificial Analysis](https://artificialanalysis.ai) 모델별 페이지 `/models/<모델 ID>`(최대 노력). 노력 단계는 주소 끝에 `-low` `-medium` `-high` `-xhigh`. 페이지 글의 "scores N on the Artificial Analysis Intelligence Index", "it generated N M tokens", Output Speed. 값은 날마다 조금씩 움직입니다 |
+| `js/hallucination/data.js` `KNOWLEDGE_NOW` | 지식 문제 정답 비율·환각률 | [AA-Omniscience](https://artificialanalysis.ai/evaluations/omniscience) (`accuracy`, `hallucinationRate`) |
+| `js/hallucination/data.js` `ASKED_NOW`·`SUBTLE_NOW`, `js/calc/data.js` `ASKED_NOW`, `js/tokens/app.js` `ASKED_NOW` | 지금 모델에 그대로 물어본 답과 만든 토큰 수 | 아래 '다시 묻는 법' |
+| `multimodal.html`, `docs/multimodal-chapter.md` | 이미지·음성 근거 문서 확인일 | Claude Vision, OpenAI 이미지·음성 문서 |
+| `context.html` | context rot 공식 문서 확인일 | [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) |
+| `js/usage/data.js` | 주간 사용 통계 스냅숏 | [Economic Index](https://www.anthropic.com/economic-index) (교재 숫자·캡처와 같은 날 바꿈) |
+
+**다시 묻는 법** (모델이 바뀌었을 때): Claude Code CLI로 도구 없이, 기본 노력으로 묻고 JSON을 남깁니다.
+`usage.output_tokens`에 화면에 보이지 않는 생각 토큰까지 들어 있습니다. 같은 질문도 물을 때마다 답과
+토큰 수가 달라지므로 두세 번 묻고 범위로 적으며, 원문(JSON)은 따로 보관합니다.
+
+```bash
+claude -p --model claude-haiku-5-5 --tools "" --strict-mcp-config --setting-sources "" \
+  --system-prompt "You are a helpful assistant." --output-format json "48,372 × 2,917 = ? 답만 숫자로."
+```
+
+받은 답을 화면에 인용할 때는 그대로 옮기고 어느 모델의 문장인지 적습니다.
+`calc.test.mjs`는 '정답' 표시를 실제 계산으로 검산하고, `hallucination.test.mjs`는 정리 문구 속 주장이
+데이터와 맞는지 검사합니다.
 
 ## 테스트
 
@@ -344,6 +417,10 @@ node tests/models.test.mjs
 수가 매 턴 늘어나 1만 토큰 경고선을 넘는지, 이미지·음성 데모의 조각 평균 색이
 공간을 보존하고 다시 그린 집이 지붕 말고도 여러 곳 달라지는지, 에이전트 데모가
 가리키는 결과물 그림 파일이 실제로 있고 각본이 왼쪽에서 시작해 오른쪽에서
-끝나는지, 모델의 비밀 데이터가 페이지 문구와 어긋나지 않는지 검사합니다.
+끝나는지, 도구 호출 반복이 호출문 없는 답으로 끝나고 묶음이 바퀴마다 커지는지,
+모델의 비밀 데이터가 페이지 문구와 어긋나지 않는지, '지금 AI에게 그대로 물어보면?'의
+정답 표시와 정리 문구가 데이터와 맞는지 검사합니다.
+
+한 번에 돌리기(Git Bash): `for t in tests/*.test.mjs; do node $t || echo "실패: $t"; done`
 
 ('사용 통계'는 아직 전용 테스트가 없습니다.)
