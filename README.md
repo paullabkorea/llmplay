@@ -48,6 +48,11 @@ ____                                       비빔밥  █ 14% …
 드롭다운에서 영화 명대사("싸늘하다, 가슴에 비수가 날아와…"), 속담, 지식 문답,
 이야기 만들기를 골라 볼 수 있습니다. 문장 추가는 `js/data/scenarios.js`에서 합니다.
 
+시뮬레이터 아래 **'같은 질문을 스무 번 하면?'**은 고른 문장과 온도로 문장을 처음부터 끝까지 스무 번
+이어 쓰고 같은 답끼리 셉니다(`js/ui/repeatView.js`, 계산은 `js/core/model.js`의 `generateOnce`·`sampleMany`,
+엔진과 같은 규칙). 첫 단어를 굵게 보여 첫 단어가 갈리면 문장 전체가 갈린다는 것을, 온도 0.2·1.0·2.0
+빠른 고르기(위 슬라이더를 같이 움직임)로 온도가 답의 갈래 수를 바꾼다는 것을 보여 줍니다.
+
 ### 토큰의 비밀 (`tokens.html`)
 
 **"AI가 글자를 읽는다"는 착각**을 푸는 페이지입니다. 문장을 직접 입력해
@@ -58,6 +63,8 @@ ____                                       비빔밥  █ 14% …
 strawberry 실험 아래 '지금 AI에게 그대로 물어보면?' 표는 지금 모델이 strawberry는 생각 없이
 토큰 3개로 맞히고, 흔히 묻지 않는 긴 단어의 글자 세기는 보이지 않는 생각에 수백 토큰을 쓴 뒤 맞힌다는
 실측값입니다(`js/tokens/app.js`의 `ASKED_NOW`).
+한국어·영어 모형 막대 아래에는 실제 토크나이저(tiktoken cl100k_base·o200k_base)로 같은 뜻 문장 여섯 쌍을
+잰 합계(98 대 51, 65 대 51)가 붙어 있습니다(`js/tokens/measured.js`).
 
 ### 환각의 비밀 (`hallucination.html`)
 
@@ -67,6 +74,11 @@ strawberry 실험 아래 '지금 AI에게 그대로 물어보면?' 표는 지금
 막대가 당당하게 움직이고, "그런 건 없어요"의 확률은 6%뿐이라 기계는 대부분
 그럴듯한 이름과 가짜 연도를 지어냅니다. 끝나면 두 답의 평균 확신도가 거의
 같았다는 평결이 나옵니다. 시나리오는 `js/hallucination/data.js`에서 수정합니다.
+
+시뮬레이터 아래 **'자료를 붙여서 물으면?'**은 같은 '스마트폰' 질문을 질문만 보낼 때와 자료 두 줄·"없으면 없다고"
+부탁을 붙여 보낼 때의 첫 단어 후보를 바꿔 보고(정직한 후보 6% → 80%, 교육용 모형 값), 스무 번 물어
+정직한 답 수를 셉니다(`GROUNDED`). 지어내는 후보를 남겨 두어 "줄지만 없어지지는 않는다"를 보입니다
+(Anthropic 공식 문서 Reduce hallucinations를 따름).
 
 아래 '지금 AI에게 그대로 물어보면?'은 세 칸입니다. ① 달라진 것: 시뮬레이션의 질문을 지금 Claude
 모델에 그대로 물으면 "없다"고 답한다(`ASKED_NOW`, 인용마다 어느 모델의 문장인지 밝힘). ② 그대로인 것:
@@ -224,8 +236,9 @@ HTML에도 같은 글자를 미리 적어 두므로, 데이터를 바꾸면 그 
 세계 지도(전체 사용량/인구 대비 토글, 나라별 상세)와 한국 vs 세계 비교(용도·
 협업 방식 차트, 인기 요청 TOP 5)를 담았습니다. 데이터는 Anthropic Economic
 Index의 일주일 스냅숏(2025년 11월 13~20일, Claude.ai Free·Pro·Max 대화 약 100만 건)이며
-`js/usage/data.js`에서 관리합니다. 그 뒤에 나온 보고서(2026년 3월 보고서, 2026년 2월 자료 등)로
+`js/usage/data.js`에서 관리합니다. 그 뒤에 나온 보고서(2026년 11월 기준 가장 최근은 2026년 6월 보고서)로
 바꾸는 일은 이 숫자와 캡처를 쓰는 교재와 같은 날 하기로 하고 아직 하지 않았습니다.
+`tests/usage.test.mjs`가 비율 합과 교재가 인용하는 숫자(미국 22%, 한국 3.1% 다섯 번째 등)를 지킵니다.
 `js/usage/data.js`를 만든 스크립트는 이 저장소에 없습니다(원자료는
 [Hugging Face Anthropic/EconomicIndex](https://huggingface.co/datasets/Anthropic/EconomicIndex)의 `aei_raw_claude_ai_<기간>.csv`).
 
@@ -281,6 +294,8 @@ css/
   tokens.css            '토큰의 비밀' 페이지 전용 스타일
   twin.css              트윈 시뮬레이터 스타일 ('환각의 비밀'·'계산의 비밀' 공용)
   now.css               '지금 AI에게 그대로 물어보면?' 구역 ('토큰'·'환각'·'계산' 공용)
+  repeat.css            '단어 맞히기'의 '같은 질문을 스무 번 하면?' 구역
+  ground.css            '환각의 비밀'의 '자료를 붙여서 물으면?' 구역
   calc.css              '계산의 비밀' 페이지 전용 스타일
   prompt.css            '프롬프트의 비밀' 페이지 전용 스타일
   context.css           '대화의 비밀' 페이지 전용 스타일
@@ -295,7 +310,7 @@ js/
   config.js             단계 시간, 캔버스 설정 등 상수
   utils.js              공용 도우미 함수 (요소 만들기, 숫자 쓰기, 조사 고르기 josa)
   data/scenarios.js     예시 문장(확률표) 데이터 — 문장 추가는 여기서
-  core/model.js         장난감 언어 모델(확률 계산·온도·샘플링)
+  core/model.js         장난감 언어 모델(확률 계산·온도·샘플링, 문장 한 번 끝까지 쓰기·여러 번 뽑아 세기)
   core/stepPlayer.js    단계 재생 상태 기계 (reset/step/done, next/prev) — 단계 재생 페이지 공용
   core/engine.js        생성 단계 상태 기계(이벤트 발행)
   ui/textView.js        입력 문장·토큰·벡터 패널
@@ -305,13 +320,15 @@ js/
   ui/concepts.js        핵심 개념 버튼·팝오버 (여러 페이지 공용)
   ui/typeFx.js          타자 효과와 연출 취소 (여러 페이지 공용)
   ui/controls.js        버튼·슬라이더 조작부
+  ui/repeatView.js      '같은 질문을 스무 번 하면?' — 같은 문장을 스무 번 이어 써서 같은 답끼리 세기
   ui/twinSim.js         두 질문 동시 재생 연출 ('환각의 비밀'·'계산의 비밀' 공용)
   ui/nowTable.js        '지금 AI에게 그대로 물어보면?' 표 (여러 페이지 공용)
   ui/icons.js           선 아이콘(Heroicons, 선 굵기 1.8)과 파일 확장자 배지 — 화면에 이모지 대신 씀
   tokens/app.js         토큰의 비밀 시작점
   tokens/tokenizer.js   규칙 기반 교육용 토크나이저 (순수 함수)
+  tokens/measured.js    실제 토크나이저로 잰 한국어·영어 토큰 수(tiktoken, 같은 뜻 여섯 쌍)
   hallucination/app.js  환각의 비밀 시작점
-  hallucination/data.js 진짜/가짜 질문 확률표 + 지금 모델에 물어본 결과·지식 문제 성적
+  hallucination/data.js 진짜/가짜 질문 확률표 + 자료를 붙인 질문(GROUNDED) + 지금 모델에 물어본 결과·지식 문제 성적
   calc/app.js           계산의 비밀 시작점
   calc/data.js          쉬운/어려운 계산 확률표 + 지금 모델에 물어본 결과
   calc/digits.js        자릿수 묶음 vs 토큰 묶음 어긋남 실험
@@ -351,6 +368,9 @@ tests/
   multimodal.test.mjs   조각 계산·목소리 모형·시나리오 구조 검증 (node tests/multimodal.test.mjs)
   agent.test.mjs        결과물 그림·질문지·각본 구조·단계 재생기·도구 호출 반복·화면 이모지 검증 (node tests/agent.test.mjs)
   models.test.mjs       모델 데이터 순서·노력 단계·추천 결과·문구 속 주장·HTML에 미리 적은 숫자 검증 (node tests/models.test.mjs)
+  repeat.test.mjs       스무 번 이어 쓰기가 엔진과 같은 규칙인지, 온도별 갈래 수 (node tests/repeat.test.mjs)
+  training.test.mjs     학습의 비밀 문구(추정치 표현, 다음 모델의 재료) (node tests/training.test.mjs)
+  usage.test.mjs        사용 통계 비율 합·교재가 인용하는 숫자·최근 보고서 안내 (node tests/usage.test.mjs)
 docs/
   multimodal-chapter.md 이미지·음성의 비밀 수업 흐름·확인 질문·교사용 주의
 ```
@@ -380,7 +400,8 @@ docs/
 | `js/hallucination/data.js` `ASKED_NOW`·`SUBTLE_NOW`, `js/calc/data.js` `ASKED_NOW`, `js/tokens/app.js` `ASKED_NOW` | 지금 모델에 그대로 물어본 답과 만든 토큰 수 | 아래 '다시 묻는 법' |
 | `multimodal.html`, `docs/multimodal-chapter.md` | 이미지·음성 근거 문서 확인일 | Claude Vision, OpenAI 이미지·음성 문서 |
 | `context.html` | context rot 공식 문서 확인일 | [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) |
-| `js/usage/data.js` | 주간 사용 통계 스냅숏 | [Economic Index](https://www.anthropic.com/economic-index) (교재 숫자·캡처와 같은 날 바꿈) |
+| `js/tokens/measured.js` | 실제 토크나이저로 잰 한국어·영어 토큰 수 | tiktoken으로 다시 잼(문장 여섯 쌍은 파일 안). 교재 just-genai 02-3 그래프와 같은 측정 |
+| `js/usage/data.js`, `usage.html` | 주간 사용 통계 스냅숏, '가장 최근 보고서' 안내 | [Economic Index](https://www.anthropic.com/economic-index) (교재 숫자·캡처와 같은 날 바꿈) |
 
 **다시 묻는 법** (모델이 바뀌었을 때): Claude Code CLI로 도구 없이, 기본 노력으로 묻고 JSON을 남깁니다.
 `usage.output_tokens`에 화면에 보이지 않는 생각 토큰까지 들어 있습니다. 같은 질문도 물을 때마다 답과
@@ -407,7 +428,12 @@ node tests/context.test.mjs
 node tests/multimodal.test.mjs
 node tests/agent.test.mjs
 node tests/models.test.mjs
+node tests/repeat.test.mjs
+node tests/training.test.mjs
+node tests/usage.test.mjs
 ```
+
+한꺼번에: `node --test tests/*.test.mjs`
 
 모든 시나리오가 무한 루프 없이 끝나는지, 확률 합이 1인지, 온도 효과가 올바른지,
 토크나이저가 strawberry를 st/raw/berry로 자르고 한국어에 토큰을 더 쓰는지,
@@ -422,5 +448,3 @@ node tests/models.test.mjs
 정답 표시와 정리 문구가 데이터와 맞는지 검사합니다.
 
 한 번에 돌리기(Git Bash): `for t in tests/*.test.mjs; do node $t || echo "실패: $t"; done`
-
-('사용 통계'는 아직 전용 테스트가 없습니다.)
