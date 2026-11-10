@@ -109,4 +109,23 @@ assert.equal(
   assert.ok(html.includes('온도를 바꿀 수 없어요'), "index.html '확률과 온도' 카드에 지금 Claude 모델의 온도 설명이 없음");
 }
 
+// 7) 구역 설명은 화면에 실제로 보이는 것과 맞아야 한다(2차 검토 지적 3).
+//    룰렛은 단어마다 돈다. 온도 1.0에서 스무 번을 뽑으면 '첫 단어(굵은 글자)는 같은데 뒤에서 갈린 답'이
+//    거의 늘 함께 나온다. 그러니 "첫 단어를 다르게 뽑으면 뒤 문장 전체가 갈린다"만으로는 화면을 설명하지 못한다.
+{
+  const rand = seeded(1111);
+  for (const s of SCENARIOS) {
+    let both = 0;
+    for (let i = 0; i < 200; i++) {
+      const firsts = sampleMany(s, 1, REPEAT_TIMES, rand).map((r) => r.tokens[0]);
+      if (new Set(firsts).size < firsts.length) both++;
+    }
+    assert.ok(both / 200 >= 0.9, `${s.id}: 온도 1.0에서 같은 첫 단어·다른 뒤 답이 드묾(${both}/200) — 설명 문구를 다시 볼 것`);
+  }
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const note = html.match(/<p class="rep-note">([\s\S]*?)<\/p>/)?.[1] ?? '';
+  assert.ok(note.includes('어느 단어에서든'), 'rep-note: 룰렛이 단어마다 돌아 어느 단어에서든 갈린다는 설명이 없음');
+  assert.ok(note.includes('첫 단어(굵은 글자)가 같아도'), 'rep-note: 첫 단어가 같아도 뒤에서 갈린 답이 보인다는 설명이 없음');
+}
+
 console.log('같은 질문을 스무 번 하면: 모든 테스트 통과');

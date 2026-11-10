@@ -49,7 +49,8 @@ export function initRepeatView(engine, els, { getTemperature, setTemperature }) 
     if (tokens.length === 0) {
       text.textContent = '(바로 끝)';
     } else {
-      // 첫 단어를 굵게: 첫 단어가 갈리면 뒤 문장 전체가 갈린다는 걸 보이게
+      // 첫 단어를 굵게: 첫 갈림길(교안의 '꽂힌다 72%')이 어디로 갔는지 보이게.
+      // 룰렛은 단어마다 돌아서 첫 단어가 같아도 뒤에서 갈린 답이 함께 나온다(index.html rep-note).
       text.append(el('strong', '', tokens[0]));
       if (tokens.length > 1) text.append(` ${tokens.slice(1).join(' ')}`);
     }
