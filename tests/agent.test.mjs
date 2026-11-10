@@ -1,9 +1,12 @@
 // agent.test.mjs — '에이전트의 비밀' 페이지의 재료와 각본 검증.
 // 브라우저 없이 실행: node tests/agent.test.mjs
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { DESK_FILES, GATHER, OUTPUTS, FILES_DIR, REQUESTS, PIPELINE, WENIV_SKILLS, THEN_NOW } from '../js/agent/data.js';
+import {
+  DESK_FILES, GATHER, OUTPUTS, FILES_DIR, REQUESTS, PIPELINE, WENIV_SKILLS, THEN_NOW,
+  AGENT_LOOP, DISTRACTOR_FILE, loopTokens,
+} from '../js/agent/data.js';
 import { SCENARIOS } from '../js/agent/scenarios.js';
 import { StepPlayer } from '../js/core/stepPlayer.js';
 
@@ -106,4 +109,61 @@ for (const row of THEN_NOW) {
   assert.ok(row.nowH > 0, `${row.job}: 지금 시간이 0`);
 }
 
-console.log(`통과: 결과물 ${Object.keys(OUTPUTS).length}종, 질문지 ${REQUESTS.length}개, 데모 ${SCENARIOS.length}개`);
+// 8) Agent 안에서 벌어지는 일: 쓰고 → 실행하고 → 붙이는 반복
+{
+  const turns = AGENT_LOOP.turns;
+  assert.equal(AGENT_LOOP.request, GATHER.text, '안에서 보는 요청은 데모 1의 "모아줘"와 같아야 한다');
+  // 마지막 바퀴만 호출문이 없고(그래서 끝난다), 나머지는 모두 호출문이 있다
+  turns.slice(0, -1).forEach((t, i) => assert.ok(t.calls.length > 0, `${i + 1}바퀴: 호출문이 없는데 끝나지 않음`));
+  assert.equal(turns.at(-1).calls.length, 0, '마지막 바퀴는 호출문 없이 답만 있어야 한다');
+  assert.ok(turns.at(-1).answer, '마지막 답이 없음');
+  assert.ok(turns.length >= 4, '반복이 보이려면 바퀴가 넷 이상이어야 한다');
+  const calls = turns.flatMap((t) => t.calls);
+  calls.forEach((c) => {
+    assert.ok(['builtin', 'mcp'].includes(c.via), `${c.call}: 도구가 어디서 왔는지 모름`);
+    assert.ok(c.callTokens > 0 && c.resultTokens > 0, `${c.call}: 토큰 어림값이 없음`);
+  });
+  assert.ok(calls.some((c) => c.via === 'mcp'), 'MCP로 연결한 도구가 한 번은 나와야 MCP 카드와 이어진다');
+  // 찾은 파일 = 모은 파일 6개 + 관계없는 파일 1개, 옮긴 파일 = 데모 1의 폴더와 같다
+  const found = new Set(calls.flatMap((c) => c.found));
+  const desk = DESK_FILES.map((f) => f.name);
+  desk.forEach((n) => assert.ok(found.has(n), `찾은 파일에 ${n}이 없음`));
+  assert.ok(found.has(DISTRACTOR_FILE) && !desk.includes(DISTRACTOR_FILE), '관계없는 파일을 걸러 내는 장면이 없음');
+  assert.equal(found.size, desk.length + 1, '찾은 파일 수가 맞지 않음');
+  const moved = calls.find((c) => c.moved).moved;
+  assert.deepEqual([...moved].sort(), [...desk].sort(), '옮긴 파일이 데모 1의 폴더와 다름');
+  assert.ok(turns.at(-1).answer.includes(`${desk.length}개`), '마지막 답의 파일 수가 다름');
+
+  // 묶음: 바퀴마다 앞의 것을 전부 다시 보내니 보낸 양은 줄지 않고, 합계는 모델이 쓴 양보다 훨씬 크다
+  const { sent, totalSent, written } = loopTokens();
+  assert.equal(sent.length, turns.length);
+  for (let i = 1; i < sent.length; i++) assert.ok(sent[i] > sent[i - 1], `${i + 1}바퀴: 묶음이 커지지 않음`);
+  assert.equal(totalSent, sent.reduce((a, b) => a + b, 0));
+  assert.ok(totalSent > 50 * written, '읽은 양이 쓴 양보다 훨씬 크다는 평결이 맞지 않음');
+  // HTML에 미리 적은 첫 묶음 크기가 데이터와 같아야 한다(스크립트가 돌기 전 화면)
+  const html = readFileSync(new URL('../agent.html', import.meta.url), 'utf8');
+  assert.ok(html.includes(`id="loop-sent">${sent[0].toLocaleString('ko-KR')}토큰<`), 'agent.html의 첫 묶음 토큰 수가 데이터와 다름');
+  for (const id of ['loop-turns', 'loop-bundle', 'loop-next', 'loop-reset', 'loop-verdict', 'loop-sent-title', 'loop-sum', 'loop-progress']) {
+    assert.ok(html.includes(`id="${id}"`), `agent.html에 #${id} 자리가 없음`);
+  }
+  // 핵심 개념: 교안(lec-ditonic-ai-ethics 04-3)이 가르치는 도구 호출·MCP 카드
+  assert.ok(html.includes('도구 호출 (Tool call)') && html.includes('MCP (커넥터)'), '도구 호출·MCP 개념 카드가 없음');
+}
+
+// 9) 화면에 이모지를 쓰지 않는다(위니브 규칙). 파일 종류는 글자 배지, 뜻은 선 아이콘으로.
+{
+  // 기본으로 그림처럼 그려지는 글자(Emoji_Presentation)와 그림 모양 선택자(FE0F)를 찾는다.
+  // ✓ ✗ ↗ 같은 글자 기호는 걸리지 않는다.
+  const EMOJI = /[\p{Emoji_Presentation}\u{FE0F}]/u;
+  const files = ['../agent.html', '../js/agent/data.js', '../js/agent/parts.js', '../js/agent/scenarios.js',
+    '../js/agent/loop.js', '../css/agent.css', '../multimodal.html', '../js/multimodal/scenarios.js', '../css/multimodal.css'];
+  for (const f of files) {
+    const text = readFileSync(new URL(f, import.meta.url), 'utf8');
+    const hit = text.split('\n').findIndex((line) => EMOJI.test(line));
+    assert.equal(hit, -1, `${f} ${hit + 1}행에 이모지가 있음`);
+  }
+}
+
+const lt = loopTokens();
+console.log(`통과: 결과물 ${Object.keys(OUTPUTS).length}종, 질문지 ${REQUESTS.length}개, 데모 ${SCENARIOS.length}개, ` +
+  `안에서 보기 ${AGENT_LOOP.turns.length}바퀴(쓴 ${lt.written}토큰 · 읽은 ${lt.totalSent}토큰)`);

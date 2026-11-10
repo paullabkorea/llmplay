@@ -3,6 +3,7 @@
 
 import { el } from '../utils.js';
 import { typeText } from '../ui/typeFx.js';
+import { icon, fileBadge } from '../ui/icons.js';
 import { DESK_FILES, FOLDER_NAME, OUTPUTS, FILES_DIR } from './data.js';
 
 // ── 작은 부품 ────────────────────────────────────────────
@@ -71,14 +72,14 @@ export function desk({ gathered, animate, speed = 1 }) {
 
   const folder = el('div', `ag-folder${gathered ? ' ag-folder-full' : ''}`);
   const head = el('p', 'ag-folder-head');
-  head.append(el('span', 'ag-folder-icon', '📁'), el('span', '', `${FOLDER_NAME} 폴더`));
+  head.append(icon('folder', 'ag-folder-icon'), el('span', '', `${FOLDER_NAME} 폴더`));
   folder.append(head);
 
   if (gathered) {
     const list = el('ul', 'ag-folder-list');
     DESK_FILES.forEach((f, i) => {
       const li = el('li');
-      li.append(el('span', 'ag-file-icon', f.icon), el('span', '', f.name));
+      li.append(fileBadge(f.name), el('span', '', f.name));
       if (animate) li.style.animationDelay = `${(420 + i * 140) / speed}ms`;
       else li.style.animation = 'none';
       list.append(li);
@@ -93,11 +94,13 @@ export function desk({ gathered, animate, speed = 1 }) {
     const card = el('div', 'ag-file');
     card.style.left = `${f.x}%`;
     card.style.top = `${f.y}%`;
+    const where = el('span', 'ag-file-where');
+    where.append(icon('pin'), el('span', '', f.where));
     card.append(
-      el('span', 'ag-file-icon', f.icon),
+      fileBadge(f.name),
       el('span', 'ag-file-name', f.name),
       el('span', 'ag-file-kind', f.kind),
-      el('span', 'ag-file-where', f.where),
+      where,
     );
     box.append(card);
     return card;
@@ -169,7 +172,7 @@ export function skillCards(skills, { animate = false, speed = 1 } = {}) {
   const row = el('div', 'ag-skills');
   skills.forEach((s, i) => {
     const card = el('div', 'ag-skill');
-    card.append(el('span', 'ag-skill-icon', '📁'), el('span', 'ag-skill-tag', s.tag), el('span', 'ag-skill-role', s.role));
+    card.append(icon('folder', 'ag-skill-icon'), el('span', 'ag-skill-tag', s.tag), el('span', 'ag-skill-role', s.role));
     if (animate) card.style.animationDelay = `${(i * 240) / speed}ms`;
     else card.style.animation = 'none';
     row.append(card);

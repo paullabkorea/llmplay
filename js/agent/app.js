@@ -6,6 +6,7 @@
 //   data.js      : 파일, 질문지, 결과물, 그때와 지금 (순수 데이터)
 //   parts.js     : 책상, 폴더, 입력창, Skill 카드 같은 화면 부품
 //   scenarios.js : 데모 3개의 단계 설명과 세 패널 그리기
+//   loop.js      : 'Agent 안에서는 무슨 일이 벌어질까요?' (도구 호출의 반복과 묶음)
 //
 // 패널은 높이가 고정이고 내용이 길어지면 패널 안에서 굴러간다.
 // 그래서 조작부가 아래로 밀려나지 않고, 단계마다 새로 나타난 것(data-fresh)이
@@ -17,6 +18,7 @@ import { initConcepts } from '../ui/concepts.js';
 import { StepPlayer } from '../core/stepPlayer.js';
 import { cancelAll } from '../ui/typeFx.js';
 import { SCENARIOS } from './scenarios.js';
+import { initAgentLoop } from './loop.js';
 import { OUTPUTS, WENIV_SKILLS, THEN_NOW } from './data.js';
 
 // ── 화면 요소 ───────────────────────────────────────────
@@ -252,6 +254,9 @@ THEN_NOW.forEach((row) => {
   item.append(then, now);
   thenNow.append(item);
 });
+
+// 4) Agent 안에서 벌어지는 일: 모델이 쓰고 → 프로그램이 실행하고 → 결과가 묶음에 붙는 반복
+initAgentLoop();
 
 initConcepts($('#concept-row'));
 

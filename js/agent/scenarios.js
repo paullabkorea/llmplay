@@ -4,6 +4,7 @@
 // ui = { left, mid, right (패널 본문 요소), speed() (재생 배속), rerender() (같은 단계 다시 그리기) }
 
 import { el } from '../utils.js';
+import { icon } from '../ui/icons.js';
 import { GATHER, REQUESTS, PIPELINE } from './data.js';
 import {
   ghost, note, label, bubble, checkList, clear,
@@ -43,7 +44,7 @@ const gatherScenario = {
     { panel: 'right', badge: '7단계 · 결과물', duration: 4200,
       tip: '<strong>답이 아니라 파일이 나와요.</strong> 여기 보이는 건 상상이 아니라 위니브가 실제 업무에서 이렇게 만든 파일의 화면이에요.' },
     { panel: 'right', badge: '8단계 · 사람의 자리', duration: 3800,
-      tip: '사람이 없어진 게 아니에요. <strong>만드는 시간이 줄고 검토하는 시간이 남았어요.</strong> 무엇을 약속할지 정하는 건 여전히 사람의 일이에요.' },
+      tip: '사람이 없어진 게 아니에요. <strong>만드는 시간이 줄고 판단하는 시간이 남았어요.</strong> 무엇을 약속할지 정하고, 결과물을 써 보고 받아들일지 정하는 건 여전히 사람의 일이에요.' },
   ],
   render(index, { left, mid, right, speed, rerender }) {
     clear(left, mid, right);
@@ -217,7 +218,9 @@ const pipelineScenario = {
     }
 
     PIPELINE.slice(0, made).forEach((p, i) => {
-      mid.append(bubble(p.ask), el('p', 'ag-used', `📁 ${p.tag} Skill이 받았어요`));
+      const used = el('p', 'ag-used');
+      used.append(icon('folder'), el('span', '', `${p.tag} Skill이 받았어요`));
+      mid.append(bubble(p.ask), used);
       right.append(outputCard(p.key, { animate: index === i + 2, speed: sp, order: 0 }));
     });
 

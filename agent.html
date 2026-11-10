@@ -173,6 +173,59 @@
       </div>
     </section>
 
+    <!-- ───────────────── Agent 안에서 벌어지는 일 ───────────────── -->
+    <section class="ag-section ag-loop-sec" aria-label="Agent 안에서 벌어지는 일">
+      <h2 class="learn-title">Agent 안에서는 무슨 일이 벌어질까요?</h2>
+      <p class="learn-sub">
+        다음 단어를 고르는 기계가 어떻게 파일을 옮길까요? 데모 1의 "모아줘"를 안에서 한 바퀴씩 돌려 보세요
+      </p>
+
+      <div class="ag-loop">
+        <div class="panel ag-loop-main">
+          <div class="ag-loop-top">
+            <div class="ag-input ag-loop-req">
+              <span class="ag-input-mark">&gt;</span>
+              <span class="ag-input-text">제주 AX 제안 관련 파일 한 폴더에 모아줘</span>
+            </div>
+            <div class="ag-loop-ctrl">
+              <div class="btn-group">
+                <button id="loop-next" class="btn btn-primary" type="button">한 바퀴 돌리기</button>
+                <button id="loop-reset" class="btn" type="button">처음부터</button>
+              </div>
+              <span class="ag-progress" id="loop-progress" aria-live="polite"></span>
+            </div>
+          </div>
+          <ol class="ag-turns" id="loop-turns" aria-live="polite"></ol>
+          <p class="ag-loop-verdict" id="loop-verdict" hidden></p>
+        </div>
+
+        <div class="panel ag-bundle-panel">
+          <h3 class="panel-title">모델에게 보내는 묶음</h3>
+          <div class="ag-bundle-line">
+            <span id="loop-sent-title">1바퀴에 보낼 묶음</span>
+            <strong class="ag-bundle-sent" id="loop-sent">5,020토큰</strong>
+          </div>
+          <div class="ag-bundle" id="loop-bundle"></div>
+          <p class="ag-note" id="loop-sum"></p>
+          <p class="ag-note">
+            묶음은 바퀴마다 <strong>처음부터 지금까지 전부</strong>예요.
+            <a href="context.html">대화의 비밀</a>에서 본 그 묶음이에요.
+          </p>
+        </div>
+      </div>
+
+      <p class="ag-loop-key">
+        모델이 하는 일은 여전히 <strong>다음 토큰 고르기</strong>뿐이에요. 그 토큰으로 도구 호출문을 쓰고,
+        그 글을 읽어 실제로 실행해 주는 <strong>Agent 프로그램</strong>이 붙어 있을 뿐이에요.
+        호출문이 없는 글이 나오면 일이 끝나요.
+      </p>
+      <p class="ag-fine">
+        도구 이름과 토큰 수는 흐름을 보여 주려고 만든 예시예요. 실제 Agent 프로그램은 파일 찾기, 파일 읽기, 명령 실행 같은 도구를
+        저마다의 이름으로 갖고 있고, 안내문과 도구 설명서도 이보다 긴 경우가 많아요.
+        자주 되풀이되는 앞부분을 저장해 두고 값을 깎아 주는 서비스도 있지만, 모델이 바퀴마다 묶음을 다시 읽는 건 같아요.
+      </p>
+    </section>
+
     <!-- ───────────────── 실제 파일 ───────────────── -->
     <section class="ag-section" aria-label="실제 파일 열어 보기">
       <h2 class="learn-title">실제 파일을 열어 보세요</h2>
@@ -201,19 +254,20 @@
         </div>
         <div class="ag-era-arrow" aria-hidden="true">→</div>
         <div class="panel ag-era-col ag-era-now">
-          <p class="ag-era-head"><span class="ag-era-tag">Agent의 시대</span>시키고 검토하기</p>
+          <p class="ag-era-head"><span class="ag-era-tag">Agent의 시대</span>시키고 판단하기</p>
           <ul class="ag-era-list">
             <li><strong>파일은 Agent가 찾아 모음</strong><span>"모아줘" 한 줄이면 돼요</span></li>
             <li><strong>규칙은 Skill에 한 번만</strong><span>Agent가 알아서 꺼내 읽어요</span></li>
             <li><strong>결과가 파일로 나옴</strong><span>제안서, 엑셀, 슬라이드가 저장돼요</span></li>
             <li><strong>여러 단계를 이어서</strong><span>찾고, 읽고, 만들고, 되묻고</span></li>
           </ul>
-          <p class="ag-era-line">Agent가 일하고, 내가 검토해요</p>
+          <p class="ag-era-line">Agent가 일하고, 내가 정하고 판단해요</p>
         </div>
       </div>
       <p class="ag-fine">
         Agent는 채팅창 밖으로 나온 AI예요. 내 컴퓨터의 파일을 열고, 도구를 쓰고, 파일을 만들어 저장해요.
         그래서 "첨부"가 "모아줘"로, "복사해서 붙여넣기"가 "만들어줘"로 바뀌었어요.
+        만드는 일과 점검하는 일은 Agent에게 맡기고, 사람은 무엇을 만들지 정하고 결과를 써 보고 판단해요.
       </p>
     </section>
 
@@ -323,6 +377,34 @@
               내 컴퓨터의 파일을 찾고, 열고, 도구를 쓰고, 파일을 만들어 저장해요.
               한 번에 끝나지 않으면 <em>찾고, 읽고, 만들고, 되묻는 여러 단계</em>를 스스로 이어요.
               그 안에서 다음 단어를 고르는 원리는 <a href="index.html">단어 맞히기</a>와 같아요.
+              요즘 가장 큰 모델은 몇 시간씩 이어지는 작업, 여러 단계의 조사, 완성된 문서·표·발표 자료까지 가는 분석에 쓰여요
+              (Anthropic이 밝힌 Claude Fable 5.2의 쓰임새).
+            </p>
+          </div>
+        </div>
+
+        <div class="concept">
+          <button class="concept-btn" type="button" aria-expanded="false">도구 호출 (Tool call)</button>
+          <div class="concept-pop" hidden>
+            <p>
+              모델이 <strong>"이 도구를 이렇게 써 줘"</strong>라고 정해진 꼴로 적은 글이에요.
+              모델은 글만 쓸 수 있어서 파일을 직접 옮기지 못해요. Agent 프로그램이 그 글을 읽어
+              <em>실제로 실행</em>하고, 결과를 묶음에 붙여 모델에게 다시 보내요.
+              위 '안에서는' 구역에서 한 바퀴씩 돌려 본 그 반복이에요.
+              어떤 도구를 쓸 수 있는지는 묶음 맨 앞의 도구 설명서에 적혀 있어요.
+            </p>
+          </div>
+        </div>
+
+        <div class="concept">
+          <button class="concept-btn" type="button" aria-expanded="false">MCP (커넥터)</button>
+          <div class="concept-pop" hidden>
+            <p>
+              MCP(Model Context Protocol)는 <strong>AI와 도구를 잇는 공통 규격</strong>이에요.
+              USB-C처럼 한 번 규격에 맞춰 만들면 여러 AI 앱에서 같은 도구를 쓸 수 있어요.
+              2024년 11월 Anthropic이 공개한 열린 규격이고, 지금은 여러 회사의 AI 도구가 함께 써요.
+              Claude 앱에서는 '커넥터'라는 이름으로 메일, 캘린더, 드라이브 같은 곳을 이어요.
+              위 예에서 메일 첨부를 찾은 것이 <em>MCP로 연결한 도구</em>예요.
             </p>
           </div>
         </div>
@@ -369,7 +451,10 @@
             <p>
               AI는 <a href="index.html">다음 단어를 확률로 고르는</a> 기계라서
               <strong>그럴듯하게 틀릴 수 있어요</strong>. 숫자는 특히요.
-              그래서 사람이 남아요. 무엇을 약속할지 정하고, 숫자가 맞는지 보고, 책임을 지는 일이요.
+              숫자를 원자료와 맞춰 보는 점검도 Agent에게 먼저 시킬 수 있어요. 점검표를 Skill에 넣어 두면
+              만들 때마다 스스로 맞춰 보고 보고해요.
+              사람의 일은 <strong>무엇을 만들지 정하고, 그 보고를 읽고, 결과물을 직접 써 보고, 받아들일지 판단하는 것</strong>이에요.
+              틀리면 곤란한 숫자는 원자료를 직접 열어 보고, 책임도 사람이 져요.
               줄어든 건 만드는 시간이고 <em>늘어난 건 판단하는 시간</em>이에요.
             </p>
           </div>

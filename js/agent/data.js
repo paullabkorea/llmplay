@@ -4,14 +4,17 @@
 // 결과물 그림은 위니브가 실제 업무에서 만든 파일의 화면 사진이다.
 // (『에센셜 Claude Skill』 2장의 공개 샘플, assets/agent/*.webp)
 
-/** 컴퓨터 여기저기 흩어져 있다가 폴더 하나로 모이는 파일들. where는 원래 있던 자리 */
+/**
+ * 컴퓨터 여기저기 흩어져 있다가 폴더 하나로 모이는 파일들. where는 원래 있던 자리.
+ * 화면의 파일 표시는 이름의 확장자로 그린다(PDF·HWPX·XLSX·DOCX 글자 배지, js/ui/icons.js).
+ */
 export const DESK_FILES = [
-  { icon: '📄', name: '사업공고문.pdf', kind: '발주처가 올린 공고', where: '다운로드', x: 3, y: 5 },
-  { icon: '📘', name: '제주AX_제안서.hwpx', kind: '우리가 낸 35쪽 제안서', where: '바탕화면', x: 50, y: 4 },
-  { icon: '🏢', name: '위니브_회사소개.pdf', kind: '기관 현황, 실적', where: '공유 드라이브', x: 1, y: 27 },
-  { icon: '📊', name: '작년_결과보고서.pdf', kind: '지난해 같은 사업', where: '작년 사업 폴더', x: 52, y: 26 },
-  { icon: '💰', name: '강의_단가표.xlsx', kind: '품목별 단가', where: '메일 첨부', x: 4, y: 49 },
-  { icon: '🧑‍🏫', name: '강사_프로필.docx', kind: '투입 인력 12명', where: '메신저로 받음', x: 49, y: 48 },
+  { name: '사업공고문.pdf', kind: '발주처가 올린 공고', where: '다운로드', x: 3, y: 5 },
+  { name: '제주AX_제안서.hwpx', kind: '우리가 낸 35쪽 제안서', where: '바탕화면', x: 50, y: 4 },
+  { name: '위니브_회사소개.pdf', kind: '기관 현황, 실적', where: '공유 드라이브', x: 1, y: 27 },
+  { name: '작년_결과보고서.pdf', kind: '지난해 같은 사업', where: '작년 사업 폴더', x: 52, y: 26 },
+  { name: '강의_단가표.xlsx', kind: '품목별 단가', where: '메일 첨부', x: 4, y: 49 },
+  { name: '강사_프로필.docx', kind: '투입 인력 12명', where: '메신저로 받음', x: 49, y: 48 },
 ];
 
 export const FOLDER_NAME = '제주AX_제안';
@@ -120,6 +123,115 @@ export const REQUESTS = [
     noSkillNote: '이건 한 번 하고 마는 일이라 Skill 없이 프롬프트로 끝냈어요',
   },
 ];
+
+/**
+ * 'Agent 안에서는 무슨 일이 벌어질까요?' — 데모 1의 '모아줘'를 안에서 본 모습.
+ * 모델은 다음 토큰을 골라 글을 쓸 뿐이다. 그 글에 도구 호출문이 있으면 Agent 프로그램이
+ * 실제로 실행하고, 결과를 묶음에 붙여 모델에게 다시 보낸다. 호출문이 없는 글이 나오면 끝난다.
+ *
+ * 바퀴(turn)마다:
+ *   thought: 모델이 속으로 정한 다음 할 일(화면에 보이지 않는 생각을 한 줄로 옮긴 것)
+ *   calls:   모델이 쓴 도구 호출문. 한 바퀴에 여러 개를 한꺼번에 쓸 수도 있다. 비어 있으면 마지막 답.
+ *     call   호출문. 도구 이름은 알아보기 쉽게 한국어로 바꾼 것이다(실제 이름은 프로그램마다 다르다)
+ *     via    그 도구가 어디서 왔나. 'builtin'은 Agent 프로그램에 처음부터 든 도구, 'mcp'는 MCP로 연결한 도구
+ *     run    Agent 프로그램이 실제로 한 일
+ *     result 묶음에 붙는 결과의 요지, found는 그 결과에 나온 파일 이름
+ *   callTokens·resultTokens·answerTokens: 묶음에 붙는 양(교육용 어림값)
+ */
+export const DISTRACTOR_FILE = '제주여행_일정.docx';
+
+export const AGENT_LOOP = {
+  request: GATHER.text,
+  base: [
+    { label: '안내문과 도구 설명서', tokens: 5000 },
+    { label: '내 요청 "모아줘"', tokens: 20 },
+  ],
+  turns: [
+    {
+      thought: '먼저 제주 AX라는 말이 들어간 파일을 찾아야겠다.',
+      calls: [{
+        call: '파일_찾기(곳="내 컴퓨터 전체", 낱말="제주 AX")',
+        via: 'builtin',
+        run: '내 컴퓨터의 폴더를 실제로 뒤졌어요',
+        result: '4개를 찾았어요',
+        found: ['제주AX_제안서.hwpx', '사업공고문.pdf', '작년_결과보고서.pdf', DISTRACTOR_FILE],
+        callTokens: 30, resultTokens: 220,
+      }],
+    },
+    {
+      thought: '제안에는 회사 소개, 강사 프로필, 단가표도 필요하다. 단가표는 메일로 받았다.',
+      calls: [
+        {
+          call: '파일_찾기(낱말="회사소개, 강사 프로필")',
+          via: 'builtin',
+          run: '내 컴퓨터를 한 번 더 뒤졌어요',
+          result: '2개를 찾았어요',
+          found: ['위니브_회사소개.pdf', '강사_프로필.docx'],
+          callTokens: 30, resultTokens: 120,
+        },
+        {
+          call: '메일_첨부_찾기(낱말="강의 단가표")',
+          via: 'mcp',
+          run: 'MCP로 연결한 메일 프로그램에 물어봤어요',
+          result: '1개를 찾았어요',
+          found: ['강의_단가표.xlsx'],
+          callTokens: 30, resultTokens: 100,
+        },
+      ],
+    },
+    {
+      thought: `${DISTRACTOR_FILE}가 제안과 관련 있는지 열어 봐야겠다.`,
+      calls: [{
+        call: `파일_읽기("${DISTRACTOR_FILE}")`,
+        via: 'builtin',
+        run: '파일을 열어 내용을 꺼냈어요',
+        result: '가족 여행 일정표예요. 제안과 관계없어요',
+        found: [],
+        callTokens: 30, resultTokens: 900,
+      }],
+    },
+    {
+      thought: '관련된 파일은 6개다. 폴더를 만들어 옮기자.',
+      calls: [{
+        call: '폴더_만들고_옮기기(이름="제주AX_제안", 파일=[관련 파일 6개])',
+        via: 'builtin',
+        run: '폴더를 만들고 파일을 실제로 옮겼어요',
+        result: '6개를 옮겼어요',
+        found: [],
+        moved: DESK_FILES.map((f) => f.name),
+        callTokens: 70, resultTokens: 40,
+      }],
+    },
+    {
+      thought: '할 일을 다 했으니 결과를 알려 주자.',
+      calls: [],
+      answer: `제주AX_제안 폴더에 파일 6개를 모았어요. ${DISTRACTOR_FILE}는 제안과 관계없는 가족 여행 일정이라 뺐어요.`,
+      answerTokens: 60,
+    },
+  ],
+};
+
+/**
+ * 바퀴마다 모델에게 보내는 묶음의 크기. 묶음은 늘 처음부터 지금까지 전부다.
+ * 돌려주는 값: { sent: [바퀴마다 보낸 토큰], totalSent, written(모델이 직접 쓴 토큰 합) }
+ */
+export function loopTokens(loop = AGENT_LOOP) {
+  let bundle = loop.base.reduce((a, b) => a + b.tokens, 0);
+  const sent = [];
+  let written = 0;
+  loop.turns.forEach((t) => {
+    sent.push(bundle); // 이번 바퀴에 모델이 읽는 묶음
+    if (t.calls.length) {
+      t.calls.forEach((c) => {
+        written += c.callTokens;
+        bundle += c.callTokens + c.resultTokens; // 호출문과 결과가 묶음 끝에 붙는다
+      });
+    } else {
+      written += t.answerTokens;
+    }
+  });
+  return { sent, totalSent: sent.reduce((a, b) => a + b, 0), written };
+}
 
 /** 데모 3: 제안서 하나에서 갈라져 나오는 결과물 */
 export const PIPELINE = [

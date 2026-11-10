@@ -151,8 +151,10 @@
   transition: none;
 }
 
-.ag-file-icon {
-  font-size: 1rem;
+/* 카드 맨 위 확장자 배지(PDF·HWPX…)는 왼쪽에 붙여 둔다 */
+.ag-file > .file-badge {
+  align-self: flex-start;
+  margin-bottom: 2px;
 }
 
 .ag-file-name {
@@ -170,7 +172,10 @@
   position: absolute;
   top: -9px;
   right: -6px;
-  padding: 1px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px 1px 5px;
   border-radius: 999px;
   background: var(--panel);
   border: 1px solid var(--panel-border);
@@ -181,8 +186,10 @@
   box-shadow: var(--shadow);
 }
 
-.ag-file-where::before {
-  content: '📍 ';
+.ag-file-where .ic {
+  width: 11px;
+  height: 11px;
+  color: var(--accent);
 }
 
 /* 폴더는 책상 아래쪽 한가운데. 파일은 그 위에 흩어져 있다가 여기로 내려온다 */
@@ -212,6 +219,11 @@
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--accent-deep);
+}
+
+.ag-folder-icon {
+  width: 18px;
+  height: 18px;
 }
 
 .ag-folder-empty {
@@ -339,6 +351,12 @@
   animation: pop-in 0.3s ease backwards;
 }
 
+.ag-skill-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
 .ag-skill-tag {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.84rem;
@@ -376,6 +394,9 @@
 
 .ag-used {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 0.78rem;
   color: var(--accent-deep);
   background: var(--accent-soft);
@@ -726,6 +747,340 @@
   color: var(--accent-deep);
   font-weight: 800;
   font-size: 0.9rem;
+}
+
+/* ── Agent 안에서 벌어지는 일: 쓰고 → 실행하고 → 붙이고 ── */
+.ag-loop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.ag-loop-main,
+.ag-bundle-panel {
+  min-height: 0;
+  gap: 14px;
+}
+
+/* 묶음 패널은 바퀴를 넘기는 동안 화면에 붙어 있다 */
+.ag-bundle-panel {
+  position: sticky;
+  top: 76px;
+}
+
+.ag-bundle-panel .panel-title {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  margin-bottom: 0;
+}
+
+.ag-loop-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.ag-loop-req {
+  flex: 1 1 320px;
+  min-height: 0;
+}
+
+.ag-loop-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ag-turns {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ag-turns .ag-ghost {
+  min-height: 120px;
+}
+
+.ag-turn {
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px 14px;
+  background: var(--panel);
+  scroll-margin: 90px 0 24px;
+}
+
+.ag-turn-new {
+  animation: pop-in 0.35s ease backwards;
+  border-color: var(--accent-border);
+}
+
+.ag-turn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.ag-turn-head strong {
+  font-size: 0.95rem;
+  color: var(--accent-deep);
+}
+
+.ag-turn-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ag-turn-row-end {
+  grid-template-columns: 2fr 1fr;
+}
+
+.ag-loop-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+
+.ag-loop-cell-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.ag-loop-no {
+  color: var(--accent);
+}
+
+.ag-loop-thought {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.ag-loop-call {
+  display: block;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #0f172a;           /* slate-900 — 터미널처럼 */
+  color: #e2e8f0;                /* slate-200 */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ag-loop-run,
+.ag-loop-result,
+.ag-loop-answer {
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.ag-loop-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+}
+
+.ag-loop-answer {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+}
+
+.ag-via {
+  flex-shrink: 0;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.6;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+}
+
+.ag-via-mcp {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-deep);
+}
+
+.ag-loop-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ag-loop-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 8px 2px 3px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+/* 이름만 비슷하고 관계없는 파일 */
+.ag-loop-file-off {
+  border-style: dashed;
+  color: var(--text-soft);
+}
+
+.ag-loop-plus {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.ag-loop-verdict {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  animation: pop-in 0.3s ease backwards;
+}
+
+.ag-loop-verdict strong {
+  color: var(--accent-deep);
+}
+
+.ag-bundle-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.ag-bundle-sent {
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.ag-bundle {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: 2px dashed var(--accent-border);
+  border-radius: var(--radius-sm);
+}
+
+.ag-bundle-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  background: var(--track);
+  color: var(--text-dim);
+}
+
+.ag-bundle-base {
+  background: #e2e8f0;           /* slate-200 */
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ag-bundle-call {
+  background: #0f172a;           /* slate-900 — 모델이 쓴 호출문 */
+  color: #e2e8f0;
+}
+
+.ag-bundle-new {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  animation: pop-in 0.3s ease backwards;
+}
+
+.ag-bundle-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ag-bundle-tokens {
+  flex-shrink: 0;
+  font-family: Consolas, "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.ag-loop-key {
+  max-width: 860px;
+  margin: 20px auto 0;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.ag-loop-key strong {
+  color: var(--accent-deep);
+}
+
+@media (max-width: 1024px) {
+  .ag-loop {
+    grid-template-columns: 1fr;
+  }
+
+  .ag-bundle-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .ag-turn-row,
+  .ag-turn-row-end {
+    grid-template-columns: 1fr;
+  }
+
+  .ag-loop-ctrl {
+    width: 100%;
+  }
+
+  .ag-loop-ctrl .btn-group {
+    flex: 1;
+    display: flex;
+  }
+
+  .ag-loop-ctrl .btn {
+    flex: 1;
+    padding: 0 8px;
+  }
+
+  .ag-loop-key {
+    text-align: left;
+    font-size: 0.95rem;
+  }
 }
 
 /* ── 아래쪽 읽을거리 공통 ── */
