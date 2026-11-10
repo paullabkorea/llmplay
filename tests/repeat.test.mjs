@@ -102,6 +102,11 @@ assert.equal(
     assert.ok(html.includes(`id="${id}"`), `index.html에 #${id} 자리가 없음`);
   }
   assert.ok(html.includes('href="css/repeat.css"'), 'index.html이 css/repeat.css를 불러오지 않음');
+
+  // 6) '확률과 온도' 카드: 채팅 앱에는 온도 손잡이가 없고, 지금 Claude 모델은 개발자도 바꿀 수 없다
+  //    (Claude 4.7 이후 모델은 기본값이 아닌 temperature를 400으로 거절, API 2026-10-21에서 제거 — 사실기준 1-1)
+  assert.ok(html.includes('채팅 앱에는 이 슬라이더가 없어요'), "index.html '확률과 온도' 카드에 채팅 앱 설명이 없음");
+  assert.ok(html.includes('온도를 바꿀 수 없어요'), "index.html '확률과 온도' 카드에 지금 Claude 모델의 온도 설명이 없음");
 }
 
 console.log('같은 질문을 스무 번 하면: 모든 테스트 통과');
