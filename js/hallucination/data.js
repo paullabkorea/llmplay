@@ -71,8 +71,8 @@ export const TWIN = {
 export const GROUNDED = {
   id: 'grounded',
   material: [
-    '세종대왕(1397~1450)은 조선의 넷째 임금이에요.',
-    '스마트폰은 1990년대에 처음 나온 휴대 기기예요.',
+    '세종대왕은 15세기 조선의 넷째 임금이에요.',
+    '스마트폰은 그로부터 500년도 더 지나서 나온 기기예요.',
   ],
   ask: '자료에 없는 내용이면 없다고 답해 줘.',
   question: TWIN.fake.question,
