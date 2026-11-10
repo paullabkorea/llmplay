@@ -104,6 +104,13 @@ for (const scenario of [CALC_TWIN.easy, CALC_TWIN.hard]) {
     if (!html.includes(`id="${id}"`)) fail(`calc.html에 #${id} 자리가 없음`);
   }
   console.log(`지금 모델에 물어본 계산 ${ASKED_NOW.rows.length}개: 정답 표시 검산 완료`);
+
+  // 8) 출처를 찾지 못한 주장을 다시 쓰지 않는다.
+  //    "최신 모델 중에는 일의 자리부터 묶는 것도 있다"는 근거가 없어 뺐다(2026-11-11).
+  //    대신 논문으로 확인한 사실(PaLM 2022 "Numbers are always split into individual digit tokens",
+  //    LLaMA 2023 "we split all numbers into individual digits")을 쓴다.
+  if (html.includes('일의 자리부터 묶는 것도')) fail('calc.html: 출처 없는 "일의 자리부터 묶는 모델" 문장이 남아 있음');
+  if (!html.includes('PaLM') || !html.includes('Llama')) fail('calc.html: 숫자를 한 자리씩 자르는 모델의 예(PaLM·Llama)가 없음');
 }
 
 console.log(failures === 0 ? '\n모든 테스트 통과 ✅' : `\n실패 ${failures}건 ❌`);
