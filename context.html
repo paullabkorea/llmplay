@@ -139,7 +139,7 @@
     <!-- ───────── 연구 근거 ───────── -->
     <section class="evidence" aria-label="연구 근거">
       <h2 class="learn-title">느낌이 아니라, 실제 연구 결과예요</h2>
-      <p class="learn-sub">맥락(컨텍스트)이 길어질수록 최신 모델들의 정확도가 일제히 떨어져요</p>
+      <p class="learn-sub">2025년 초의 연구예요. 맥락(컨텍스트)이 길어질수록 당시 모델들의 정확도가 일제히 떨어졌어요</p>
 
       <figure class="panel paper-figure">
         <img
@@ -151,6 +151,8 @@
           짧은 맥락에서 정확도 99%에 가깝던 모델들이 약 3만 토큰에서는 가장 선전한 모델조차
           70% 아래로, 상당수는 50% 밑으로 떨어졌어요.
           위 시뮬레이션의 '집중력' 게이지가 바로 이 현상이에요.
+          그 뒤 모델은 훨씬 긴 글을 받게 됐지만 방향은 그대로예요. Anthropic의 공식 문서도
+          "토큰이 늘수록 정확도와 기억해 내는 힘이 떨어진다"고 적고, 이 현상을 context rot(맥락이 길어지며 흐려지는 것)이라고 불러요.
           <span class="figure-source">
             출처:
             <a href="https://arxiv.org/abs/2502.05167" target="_blank" rel="noopener">
@@ -165,7 +167,9 @@
         <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">Lost in the Middle</a>:
         긴 맥락 가운데에 묻힌 정보는 놓친다 ·
         <a href="https://arxiv.org/abs/2505.06120" target="_blank" rel="noopener">LLMs Get Lost in Multi-Turn Conversation</a>:
-        여러 턴에 나눠 지시하면 평균 39% 성능 하락
+        여러 턴에 나눠 지시하면 평균 39% 성능 하락 ·
+        <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows" target="_blank" rel="noopener">Anthropic 공식 문서 Context windows</a>:
+        지금 모델의 컨텍스트 창 크기와 context rot (2026년 11월 10일 확인)
       </p>
     </section>
 
@@ -190,8 +194,22 @@
           <div class="concept-pop" hidden>
             <p>
               AI가 한 번에 읽을 수 있는 글의 최대 길이예요. 대화가 이 창 안에 다 들어가야 해서,
-              매번 <strong>대화 전체 묶음</strong>을 다시 보내는 거예요. 창을 넘치면
-              오래된 앞부분부터 잘려 나가서 AI가 <em>처음 약속을 까먹은 것처럼</em> 보여요.
+              매번 <strong>대화 전체 묶음</strong>을 다시 보내는 거예요. 창이 차면 서비스가
+              오래된 앞부분을 잘라 내거나 요약으로 바꿔서, AI가 <em>처음 약속을 까먹은 것처럼</em> 보여요.
+              요즘 모델의 창은 100만 토큰, 책 여러 권 분량까지 커졌어요.
+            </p>
+          </div>
+        </div>
+
+        <div class="concept">
+          <button class="concept-btn" type="button" aria-expanded="false">창이 100만 토큰인데 왜 1만에서 경고할까?</button>
+          <div class="concept-pop" hidden>
+            <p>
+              이 시뮬레이션의 1만 토큰은 흐름을 눈으로 보려고 <em>작게 잡은 교육용 선</em>이에요.
+              실제 모델은 훨씬 긴 대화도 받아요. 하지만 창이 넓다고 그 안을 고르게 잘 보는 건 아니에요.
+              길어질수록 매번 전체를 다시 보내느라 느려지고 사용량 한도를 빨리 쓰고,
+              가운데 묻힌 내용을 놓치기 쉬워져요. 그래서 <strong>주제가 바뀌거나 답이 흐려지면
+              요약만 들고 새 대화를 여는 습관</strong>은 창이 커진 지금도 그대로 쓸모가 있어요.
             </p>
           </div>
         </div>
@@ -219,12 +237,13 @@
         </div>
 
         <div class="concept">
-          <button class="concept-btn" type="button" aria-expanded="false">왜 대화창을 닫으면 잊을까?</button>
+          <button class="concept-btn" type="button" aria-expanded="false">새 대화를 열면 왜 잊을까?</button>
           <div class="concept-pop" hidden>
             <p>
               AI의 '기억'은 전부 <strong>매번 다시 보내는 묶음</strong> 안에만 있어요.
-              창을 닫아 묶음이 사라지면 기억도 함께 사라져요. 모델 자체는
-              내 대화로 바뀌지 않는데, 그 이유는 <a href="training.html">학습의 비밀</a>에서
+              새 대화를 열면 묶음이 비어서 기억도 함께 비어요. 요즘 서비스의 메모리나
+              지난 대화 검색은 적어 둔 내용을 <em>새 묶음에 다시 넣어 주는 장치</em>일 뿐이에요.
+              모델 자체는 내 대화로 바뀌지 않는데, 그 이유는 <a href="training.html">학습의 비밀</a>에서
               확인할 수 있어요.
             </p>
           </div>

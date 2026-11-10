@@ -92,10 +92,11 @@
         <p class="mode-caption" id="mode-caption"></p>
 
         <p class="dial-note">
-          그래서 대화창을 닫으면 AI는 나를 완전히 잊어요.
+          그래서 새 대화를 열면 AI는 나를 처음 보는 것처럼 대해요.
           <strong>모델(다이얼)은 그대로</strong>인데,
-          <strong>묶음(대화 기록)은 사라지기</strong> 때문이에요.
-          묶음이 무엇인지는 <a href="context.html">대화의 비밀</a>에서 확인해 보세요.
+          <strong>묶음(대화 기록)이 비어 있기</strong> 때문이에요.
+          요즘 AI가 지난 대화를 아는 것처럼 보인다면 아래 '기억 기능의 정체'를 눌러 보세요.
+          묶음이 무엇인지는 <a href="context.html">대화의 비밀</a>에서 확인할 수 있어요.
         </p>
       </div>
     </section>
@@ -121,9 +122,22 @@
           <button class="concept-btn" type="button" aria-expanded="false">"기억 기능"의 정체</button>
           <div class="concept-pop" hidden>
             <p>
-              ChatGPT의 '메모리' 같은 기능은 모델이 나를 학습한 게 아니라,
-              서비스가 내 정보를 <strong>따로 적어 뒀다가 매번 묶음 맨 앞에 몰래 끼워 넣는 것</strong>이에요.
-              다이얼은 여전히 그대로랍니다.
+              ChatGPT나 Claude의 '메모리', '지난 대화 검색' 같은 기능은 모델이 나를 학습한 게 아니에요.
+              서비스가 내 정보를 <strong>따로 적어 뒀다가, 필요한 것을 골라 새 대화의 묶음에 끼워 넣는 것</strong>이에요.
+              다이얼은 여전히 그대로랍니다. 그래서 적어 둔 내용은 설정에서 직접 보고 고치거나 지울 수 있어요.
+            </p>
+          </div>
+        </div>
+
+        <div class="concept">
+          <button class="concept-btn" type="button" aria-expanded="false">그럼 내 대화는 학습에 안 쓰이나요?</button>
+          <div class="concept-pop" hidden>
+            <p>
+              지금 대화하는 모델의 다이얼은 바뀌지 않아요. 하지만 회사는 사람들의 대화를 모아 두었다가
+              <strong>다음에 만들 새 모델</strong>을 훈련할 때 재료로 쓸 수 있어요.
+              그렇게 쓰게 둘지는 설정에서 정할 수 있고, 기본값은 서비스와 요금제마다 달라요.
+              어느 쪽이든 내가 보낸 글이 <em>회사 서버로 전송된다</em>는 사실은 같아요.
+              비밀번호나 주민등록번호, 회사와 학교의 비공개 자료는 넣지 않는 게 원칙이에요.
             </p>
           </div>
         </div>
@@ -134,7 +148,8 @@
             <p>
               AI 회사가 새 데이터로 <strong>다시 훈련(재훈련·파인튜닝)</strong>해서
               다이얼을 고친 <em>새 버전 모델</em>을 내놓는 거예요. 그래서 모델에는
-              "지식이 몇 월까지"라는 <strong>지식 마감일</strong>이 있고,
+              "지식이 몇 월까지"라는 <strong>지식 마감일</strong>이 있어요.
+              2026년 11월에 나온 Claude Fable 5.2도 아는 것은 2026년 6월까지예요.
               그 뒤의 일은 검색 결과를 묶음에 넣어 줘야 알 수 있어요.
             </p>
           </div>
@@ -145,7 +160,8 @@
           <div class="concept-pop" hidden>
             <p>
               신경망 속 <strong>다이얼 하나하나가 파라미터</strong>예요.
-              GPT-4 같은 모델은 다이얼이 <strong>1조 개</strong>가 넘어요.
+              GPT-4 같은 모델은 다이얼이 <strong>1조 개</strong>가 넘는 것으로 추정돼요.
+              요즘 회사들은 이 숫자를 공개하지 않아요.
               다이얼이 계산에 어떻게 쓰이는지는
               <a href="index.html">단어 맞히기</a>에서 볼 수 있어요.
             </p>
