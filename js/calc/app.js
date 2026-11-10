@@ -1,13 +1,14 @@
 // calc/app.js — '계산의 비밀' 페이지 시작점.
-// 트윈 시뮬레이션(외운 계산 vs 처음 보는 계산), 자릿수 실험, 지금 모델에 물어본 결과, 핵심 개념을 연결한다.
+// 트윈 시뮬레이션(외운 계산 vs 처음 보는 계산), 자릿수 실험, 풀이를 한 줄씩 적으면,
+// 지금 모델에 물어본 결과, 핵심 개념을 연결한다.
 
-import { $, formatPct } from '../utils.js';
+import { $, el, formatPct } from '../utils.js';
 import { initTwinSim } from '../ui/twinSim.js';
 import { initConcepts } from '../ui/concepts.js';
 import { renderAskedTable } from '../ui/nowTable.js';
 import { initDigitSim } from './digits.js';
 import { getDistribution } from '../core/model.js';
-import { CALC_TWIN, HONEST_TOKENS, CORRECT, ASKED_NOW } from './data.js';
+import { CALC_TWIN, HONEST_TOKENS, CORRECT, ASKED_NOW, STEPWISE } from './data.js';
 
 // 질문 문구는 데이터에서 가져와 화면에 채운다 (데이터만 고치면 화면도 바뀜)
 $('#q-easy').textContent = CALC_TWIN.easy.question;
@@ -83,6 +84,51 @@ initDigitSim({
   btnGrow: $('#digit-grow'),
   btnReset: $('#digit-reset'),
 });
+
+// ── 풀이를 한 줄씩 적으면 ──
+// 버튼을 누를 때마다 한 줄. 줄마다 왜 쉬운지 붙이고, 끝나면 한 번에 뽑을 때와 비교한다.
+{
+  const list = $('#steps-lines');
+  const next = $('#steps-next');
+  const count = $('#steps-count');
+  const verdict = $('#steps-verdict');
+  const total = STEPWISE.lines.length;
+  let shown = 0;
+
+  $('#steps-q').textContent = STEPWISE.question;
+
+  function draw() {
+    count.textContent = `${shown} / ${total}줄`;
+    next.disabled = shown >= total;
+    verdict.hidden = shown < total;
+  }
+
+  next.addEventListener('click', () => {
+    if (shown >= total) return;
+    const { eq, why } = STEPWISE.lines[shown];
+    const li = el('li', 'steps-line');
+    li.append(el('code', 'steps-eq', eq), el('span', 'steps-why', why));
+    list.append(li);
+    shown += 1;
+    draw();
+  });
+
+  $('#steps-reset').addEventListener('click', () => {
+    shown = 0;
+    list.replaceChildren();
+    draw();
+  });
+
+  // 아래 '지금 AI에게…' 표에서 같은 곱셈에 실제로 쓴 토큰 수(측정값)를 그대로 가져온다
+  const measured = ASKED_NOW.rows.find((r) => r.q === '48,372 × 2,917')?.tokens;
+  verdict.innerHTML =
+    `정답 <strong>${CORRECT.hard}</strong>에 닿았어요. 위에서 한 번에 뽑을 때는 나오지 않던 답이에요. ` +
+    '줄 하나하나도 여전히 다음 조각을 뽑아 쓴 글이지만, 작게 쪼갠 쉬운 예측이라 틀릴 일이 줄어요. ' +
+    '대신 적은 만큼 토큰과 시간이 들어요. ' +
+    (measured ? `아래 표에서 지금 모델이 답 하나를 내려고 만든 토큰 <strong>${measured}</strong>도 화면에 보이지 않는 이런 풀이에 쓴 것으로 보여요. ` : '') +
+    '그래도 한 줄이 틀리면 답이 틀리니, 틀리면 곤란한 숫자는 계산 도구로 검산해요.';
+  draw();
+}
 
 // ── 지금 AI에게 그대로 물어보면 ──
 renderAskedTable($('#now-asked'), ASKED_NOW.rows, { q: '문제', a: '받은 답', tokens: '만든 토큰' });

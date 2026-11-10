@@ -113,5 +113,36 @@ for (const scenario of [CALC_TWIN.easy, CALC_TWIN.hard]) {
   if (!html.includes('PaLM') || !html.includes('Llama')) fail('calc.html: 숫자를 한 자리씩 자르는 모델의 예(PaLM·Llama)가 없음');
 }
 
+// 9) '풀이를 한 줄씩 적으면?': 줄마다 실제로 맞는 식이고, 마지막 줄이 정답이어야 한다
+{
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../calc.html', import.meta.url), 'utf8');
+  for (const id of ['steps-q', 'steps-lines', 'steps-next', 'steps-reset', 'steps-count', 'steps-verdict']) {
+    if (!html.includes(`id="${id}"`)) fail(`calc.html에 #${id} 자리가 없음`);
+  }
+  const { STEPWISE } = await import('../js/calc/data.js');
+  if (!STEPWISE) {
+    fail('풀이 줄 데이터(STEPWISE)가 없음');
+  } else {
+    const num = (s) => BigInt(s.replace(/[^0-9]/g, ''));
+    // "a × b = c", "a + b + … = c" 모양만 쓴다
+    const evalSide = (side) => {
+      if (side.includes('×')) return side.split('×').map(num).reduce((a, b) => a * b, 1n);
+      return side.split('+').map(num).reduce((a, b) => a + b, 0n);
+    };
+    for (const { eq } of STEPWISE.lines) {
+      const [left, right] = eq.split('=');
+      if (evalSide(left) !== evalSide(right)) fail(`풀이 줄이 틀림: ${eq}`);
+    }
+    const lastRight = STEPWISE.lines.at(-1).eq.split('=').at(-1).trim();
+    if (lastRight !== CORRECT.hard) fail(`풀이 마지막 줄 ${lastRight}이 정답 ${CORRECT.hard}과 다름`);
+    // 문제는 위 오른쪽 곱셈과 같아야 하고, 쪼갠 부분곱이 실제로 모두 더해져야 한다
+    if (!STEPWISE.question.startsWith('48,372 × 2,917')) fail('풀이 문제가 오른쪽 곱셈과 다름');
+    const parts = STEPWISE.lines.filter((l) => l.eq.startsWith('48,372 ×')).map((l) => num(l.eq.split('=')[1]));
+    if (parts.reduce((a, b) => a + b, 0n) !== 48372n * 2917n) fail('부분곱의 합이 48,372 × 2,917과 다름');
+    console.log(`풀이 ${STEPWISE.lines.length}줄 검산 완료 → ${lastRight}`);
+  }
+}
+
 console.log(failures === 0 ? '\n모든 테스트 통과 ✅' : `\n실패 ${failures}건 ❌`);
 process.exit(failures === 0 ? 0 : 1);
