@@ -5,6 +5,7 @@ import { $, el, tokenHue, formatNumber } from '../utils.js';
 import { tokenize } from './tokenizer.js';
 import { initConcepts } from '../ui/concepts.js';
 import { renderAskedTable } from '../ui/nowTable.js';
+import { MEASURED_KO_EN, ratio } from './measured.js';
 
 /**
  * 지금 모델에 그대로 물어본 결과.
@@ -137,6 +138,49 @@ function initCompare() {
     }
     table.appendChild(el('div', 'compare-gap'));
   }
+
+  initMeasured();
+}
+
+// ── ③ 아래: 실제 토크나이저로 잰 값 ──────────────────
+// 위 막대는 모형이라, 실제로도 그런지 같은 자리에서 바로 보이게 한다.
+function initMeasured() {
+  const box = $('#compare-measured');
+  const { totals, pairs, checked } = MEASURED_KO_EN;
+  const max = Math.max(...totals.flatMap((t) => [t.ko, t.en]));
+
+  box.appendChild(el('h3', 'measured-title', `실제 토크나이저로 재 보면: 같은 뜻 문장 ${pairs.length}쌍의 합계`));
+  for (const t of totals) {
+    const group = el('div', 'measured-group');
+    group.appendChild(el('p', 'measured-name', `${t.name} (어휘표 약 ${Math.round(t.vocab / 10000)}만 개)`));
+    for (const [lang, label] of [['ko', '한국어'], ['en', '영어']]) {
+      const row = el('div', 'compare-row');
+      row.appendChild(el('span', 'compare-text', label));
+      const track = el('div', 'compare-track');
+      const bar = el('div', `compare-bar bar-${lang}`);
+      bar.style.width = `${(t[lang] / max) * 100}%`;
+      track.appendChild(bar);
+      row.appendChild(track);
+      row.appendChild(el('span', 'compare-count', `${t[lang]}토큰`));
+      group.appendChild(row);
+    }
+    group.appendChild(el('p', 'measured-ratio', `한국어가 ${ratio(t)}배`));
+    box.appendChild(group);
+  }
+
+  const [older, newer] = totals;
+  box.appendChild(el('p', 'measured-lesson',
+    `어휘표가 커지면서 ${ratio(older)}배가 ${ratio(newer)}배로 줄었지만, 한국어가 더 쓰는 방향은 그대로예요. ` +
+    '위 막대의 숫자는 모형의 값이고, 실제 수는 모델마다 달라요.'));
+
+  const details = el('details', 'measured-pairs');
+  details.appendChild(el('summary', '', '어떤 문장으로 쟀나요?'));
+  const list = el('ul');
+  for (const [ko, en] of pairs) list.appendChild(el('li', '', `${ko} / ${en}`));
+  details.appendChild(list);
+  details.appendChild(el('p', 'measured-source',
+    `${checked}, OpenAI가 공개한 토크나이저(cl100k_base, o200k_base)로 직접 잘라 센 값이에요.`));
+  box.appendChild(details);
 }
 
 // ── 지금 AI에게 그대로 물어보면 (strawberry 실험 아래) ──

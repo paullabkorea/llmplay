@@ -64,5 +64,24 @@ if (tokenize('   ').length !== 0) fail('공백이 토큰을 만듦');
   if ([...'strawberry'].filter((c) => c === 'r').length !== 3) fail('strawberry의 r 개수');
 }
 
+// 8) 모형 막대 아래의 실측값: 화면 자리, 측정값(2026-11-10 tiktoken 0.14.0), 배수 문구가 개념 카드와 같아야 한다
+{
+  const { readFileSync } = await import('node:fs');
+  const { MEASURED_KO_EN, ratio } = await import('../js/tokens/measured.js').catch(() => ({ MEASURED_KO_EN: null }));
+  const html = readFileSync(new URL('../tokens.html', import.meta.url), 'utf8');
+  if (!html.includes('id="compare-measured"')) fail('tokens.html에 #compare-measured 자리가 없음');
+  if (!MEASURED_KO_EN) {
+    fail('js/tokens/measured.js(실측값)가 없음');
+  } else {
+    const [gpt4, gpt4o] = MEASURED_KO_EN.totals;
+    if (gpt4.ko !== 98 || gpt4.en !== 51 || gpt4o.ko !== 65 || gpt4o.en !== 51) fail('실측 합계가 측정 기록(98·51, 65·51)과 다름');
+    if (MEASURED_KO_EN.pairs.length !== 6) fail('잰 문장 쌍이 여섯이 아님');
+    for (const t of MEASURED_KO_EN.totals) {
+      if (t.ko <= t.en) fail(`${t.id}: 한국어가 영어보다 적게 씀 — 페이지 이야기와 어긋남`);
+      if (!html.includes(`${ratio(t)}배`)) fail(`${t.id}: 개념 카드에 ${ratio(t)}배가 없음(실측과 카드가 따로 놂)`);
+    }
+  }
+}
+
 console.log(failures === 0 ? '\n모든 테스트 통과 ✅' : `\n실패 ${failures}건 ❌`);
 process.exit(failures === 0 ? 0 : 1);

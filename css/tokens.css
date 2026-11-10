@@ -268,6 +268,69 @@
   text-align: center;
 }
 
+/* 위 막대(모형) 아래에 붙는 실측값 */
+.compare-measured {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 18px;
+}
+
+.measured-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.measured-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.measured-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.measured-ratio {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+  text-align: right;
+}
+
+.measured-lesson {
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.measured-pairs {
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+
+.measured-pairs summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.measured-pairs ul {
+  margin: 8px 0 6px 20px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.measured-source {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
 /* ── 좁은 화면 ── */
 @media (max-width: 1024px) {
   .straw-stage {
