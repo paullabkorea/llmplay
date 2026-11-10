@@ -156,16 +156,31 @@ for (const row of THEN_NOW) {
 }
 
 // 9) 화면에 이모지를 쓰지 않는다(위니브 규칙). 파일 종류는 글자 배지, 뜻은 선 아이콘으로.
+//    에이전트·이미지 페이지에서 걷어낸 뒤 시작한 검사라 처음에는 그 파일만 봤다. 다른 페이지에 새로 들어와도
+//    잡히게 화면 파일 전체(맨 위 *.html, js/·css/ 아래 모든 .js·.css, assets/ 아래 .svg)를 본다(2차 검토 지적 8).
 {
   // 기본으로 그림처럼 그려지는 글자(Emoji_Presentation)와 그림 모양 선택자(FE0F)를 찾는다.
-  // ✓ ✗ ↗ 같은 글자 기호는 걸리지 않는다.
+  // ✓ ✗ ↗ 같은 글자 기호는 걸리지 않는다. 테스트 파일(콘솔 출력의 표시)은 화면이 아니라 보지 않는다.
+  const { readdirSync, statSync } = await import('node:fs');
+  const { join, relative, extname } = await import('node:path');
   const EMOJI = /[\p{Emoji_Presentation}\u{FE0F}]/u;
-  const files = ['../agent.html', '../js/agent/data.js', '../js/agent/parts.js', '../js/agent/scenarios.js',
-    '../js/agent/loop.js', '../css/agent.css', '../multimodal.html', '../js/multimodal/scenarios.js', '../css/multimodal.css'];
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const walk = (dir, exts) => readdirSync(dir).flatMap((name) => {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) return walk(p, exts);
+    return exts.includes(extname(name)) ? [p] : [];
+  });
+  const files = [
+    ...readdirSync(root).filter((n) => n.endsWith('.html')).map((n) => join(root, n)),
+    ...walk(join(root, 'js'), ['.js']),
+    ...walk(join(root, 'css'), ['.css']),
+    ...walk(join(root, 'assets'), ['.svg']),
+  ];
+  assert.ok(files.length >= 70, `검사한 화면 파일이 너무 적음(${files.length}개) — 경로를 다시 볼 것`);
   for (const f of files) {
-    const text = readFileSync(new URL(f, import.meta.url), 'utf8');
+    const text = readFileSync(f, 'utf8');
     const hit = text.split('\n').findIndex((line) => EMOJI.test(line));
-    assert.equal(hit, -1, `${f} ${hit + 1}행에 이모지가 있음`);
+    assert.equal(hit, -1, `${relative(root, f)} ${hit + 1}행에 이모지가 있음`);
   }
 }
 

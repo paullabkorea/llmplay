@@ -372,7 +372,7 @@ tests/
   prompt.test.mjs       프롬프트 시나리오 검증 (node tests/prompt.test.mjs)
   context.test.mjs      대화 각본 검증 (node tests/context.test.mjs)
   multimodal.test.mjs   조각 계산·목소리 모형·시나리오 구조 검증 (node tests/multimodal.test.mjs)
-  agent.test.mjs        결과물 그림·질문지·각본 구조·단계 재생기·도구 호출 반복·화면 이모지 검증 (node tests/agent.test.mjs)
+  agent.test.mjs        결과물 그림·질문지·각본 구조·단계 재생기·도구 호출 반복·화면 이모지(화면 파일 전체) 검증 (node tests/agent.test.mjs)
   models.test.mjs       모델 데이터 순서·노력 단계·추천 결과·문구 속 주장·HTML에 미리 적은 숫자 검증 (node tests/models.test.mjs)
   repeat.test.mjs       스무 번 이어 쓰기가 엔진과 같은 규칙인지, 온도별 갈래 수 (node tests/repeat.test.mjs)
   training.test.mjs     학습의 비밀 문구(추정치 표현, 다음 모델의 재료) (node tests/training.test.mjs)
