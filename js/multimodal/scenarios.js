@@ -4,6 +4,7 @@
 // ui = { left, mid, right (패널 본문 요소), assets (미리 계산한 조각·소리), speed() (재생 배속) }
 
 import { el, tokenHue } from '../utils.js';
+import { icon } from '../ui/icons.js';
 import {
   drawHouse, drawGrid, drawMosaic, drawWave, drawTable,
   HOUSE_ORIGINAL, HOUSE_REGENERATED, TABLE_ROWS,
@@ -45,11 +46,12 @@ function answer(text, animate, speed) {
   return box;
 }
 
-/** 파일 자리. state: 'blocked'(읽을 수 없음) | 'filled'(숫자 묶음으로 도착) */
-function fileSlot(state, { icon, name, patches, count } = {}) {
+/** 파일 자리. state: 'blocked'(읽을 수 없음) | 'filled'(숫자 묶음으로 도착)
+    kind는 선 아이콘 이름('photo' 그림, 'sound' 소리 — js/ui/icons.js) */
+function fileSlot(state, { kind, name, patches, count } = {}) {
   const slot = el('div', `mm-slot mm-slot-${state}`);
   if (state === 'blocked') {
-    slot.append(el('span', 'mm-slot-icon', icon), el('span', 'mm-slot-name', name), el('span', 'mm-slot-state', '읽을 수 없음'));
+    slot.append(icon(kind, 'mm-slot-icon'), el('span', 'mm-slot-name', name), el('span', 'mm-slot-state', '읽을 수 없음'));
     return slot;
   }
   const grid = el('div', 'mm-mini-grid');
@@ -181,7 +183,7 @@ const photoScenario = {
     right.append(label('읽을 수 있는 것'));
     const input = el('div', 'mm-input');
     if (index < 5) {
-      input.append(fileSlot('blocked', { icon: '🖼', name: 'house.png' }));
+      input.append(fileSlot('blocked', { kind: 'photo', name: 'house.png' }));
     } else {
       input.append(fileSlot('filled', { patches: housePatches, count: housePatches.length }));
     }
@@ -255,7 +257,7 @@ const voiceScenario = {
     right.append(label('읽을 수 있는 것'));
     const input = el('div', 'mm-input');
     if (index < 5) {
-      input.append(fileSlot('blocked', { icon: '🔊', name: 'voice.m4a' }));
+      input.append(fileSlot('blocked', { kind: 'sound', name: 'voice.m4a' }));
       right.append(input, note('토큰이 아니면 아무것도 읽지 못해요'));
     } else {
       input.append(tokens(SAID));
