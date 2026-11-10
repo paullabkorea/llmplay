@@ -51,3 +51,19 @@ export function formatPct(p) {
 export function formatNumber(n) {
   return n.toLocaleString('ko-KR');
 }
+
+// 숫자 끝자리를 읽었을 때 받침이 있는지 (영·일·삼·육·칠·팔)
+const DIGIT_HAS_FINAL = { 0: true, 1: true, 2: false, 3: true, 4: false, 5: false, 6: true, 7: true, 8: true, 9: false };
+
+/** 모델 이름 뒤에 붙일 조사를 고른다. josa('Opus 5.5', '이', '가') → '가' */
+export function josa(word, withFinal, withoutFinal) {
+  const last = word.trim().slice(-1);
+  let hasFinal;
+  if (last in DIGIT_HAS_FINAL) {
+    hasFinal = DIGIT_HAS_FINAL[last];
+  } else {
+    const code = last.charCodeAt(0) - 0xac00;
+    hasFinal = code >= 0 && code <= 11171 ? code % 28 !== 0 : false;
+  }
+  return hasFinal ? withFinal : withoutFinal;
+}

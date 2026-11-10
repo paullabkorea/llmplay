@@ -1,11 +1,11 @@
 // hallucination/app.js — '환각의 비밀' 페이지 시작점.
-// 트윈 시뮬레이션(진짜 질문 vs 지어낼 수밖에 없는 질문)과 핵심 개념을 연결한다.
+// 트윈 시뮬레이션(진짜 질문 vs 지어낼 수밖에 없는 질문), 지금 모델에 물어본 결과, 핵심 개념을 연결한다.
 
-import { $, formatPct } from '../utils.js';
+import { $, el, formatPct, formatNumber, josa } from '../utils.js';
 import { initTwinSim } from '../ui/twinSim.js';
 import { initConcepts } from '../ui/concepts.js';
 import { getDistribution } from '../core/model.js';
-import { TWIN, HONEST_TOKENS } from './data.js';
+import { TWIN, HONEST_TOKENS, ASKED_NOW, KNOWLEDGE_NOW, outOf100 } from './data.js';
 
 // 질문 문구는 데이터에서 가져와 화면에 채운다 (데이터만 고치면 화면도 바뀜)
 $('#q-real').textContent = TWIN.real.question;
@@ -51,3 +51,53 @@ initTwinSim(
 );
 
 initConcepts($('#concept-row'));
+
+/* ── 지금 AI에게 그대로 물어보면 ── */
+
+// 물어본 것과 받은 답
+const askedBody = $('#now-asked');
+ASKED_NOW.rows.forEach((row) => {
+  const tr = el('tr');
+  const q = el('td', 'now-q', row.q);
+  q.dataset.label = '물어본 것';
+  const a = el('td', 'now-a', row.a);
+  a.dataset.label = '받은 답';
+  a.appendChild(el('small', '', row.who));
+  tr.append(q, a);
+  askedBody.appendChild(tr);
+});
+$('#now-asked-source').textContent =
+  `${ASKED_NOW.checked}에 ${ASKED_NOW.models}에 검색 도구 없이 한 번씩 물어본 결과예요. ` +
+  '요즘 모델은 모르면 모른다고, 없으면 없다고 답하도록 추가 훈련을 받아요.';
+
+// 어려운 지식 문제 100개 가운데 맞힘·틀린 답·모름
+const bars = $('#now-bars');
+const scores = KNOWLEDGE_NOW.models.map((m) => ({ name: m.name, ...outOf100(m) }));
+scores.forEach((s) => {
+  const row = el('div', 'now-bar-row');
+  row.appendChild(el('span', 'now-bar-name', s.name));
+  const bar = el('div', 'now-bar');
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', `${s.name}: 100문제 중 맞힘 ${s.right}, 틀린 답 ${s.wrong}, 모른다고 했거나 일부만 맞힘 ${s.none}`);
+  [['right', s.right], ['wrong', s.wrong], ['none', s.none]].forEach(([kind, n]) => {
+    const seg = el('span', `now-seg ${kind}`, String(n));
+    seg.style.width = `${n}%`;
+    bar.appendChild(seg);
+  });
+  row.appendChild(bar);
+  bars.appendChild(row);
+});
+
+const top = scores[scores.length - 1];
+const small = scores[0];
+$('#now-lesson').innerHTML =
+  `큰 모델일수록 아는 것이 늘어 맞히는 문제가 많아져요. 하지만 가장 큰 <strong>${top.name}</strong>도 ` +
+  `100문제 가운데 <strong>${top.wrong}개</strong>에는 틀린 답을 내놨어요. 가장 작은 ${small.name}${josa(small.name, '은', '는')} ` +
+  `${small.none}개에서 모른다고 물러섰지만 ${small.wrong}개는 틀리게 답했고요. ` +
+  `환각은 줄었을 뿐 사라지지 않았어요. 이제는 터무니없는 질문이 아니라 ` +
+  `<strong>틀려도 티가 나지 않는 세부 사실</strong>에 숨어 있어요.`;
+$('#now-knowledge-source').innerHTML =
+  `자료: <a href="https://artificialanalysis.ai/evaluations/omniscience" target="_blank" rel="noopener">Artificial Analysis AA-Omniscience</a> ` +
+  `${KNOWLEDGE_NOW.version} (여섯 분야의 어려운 지식 문제 ${formatNumber(KNOWLEDGE_NOW.questions)}개, 모델마다 가장 높은 노력 설정, ` +
+  `${KNOWLEDGE_NOW.checked} 확인). 정답 비율과 환각률을 100문제 기준으로 풀어 그렸어요. ` +
+  `노란 칸에는 일부만 맞힌 답도 들어 있어요.`;

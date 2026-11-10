@@ -59,3 +59,77 @@ export const TWIN = {
     },
   },
 };
+
+/* ── 지금 AI에게 그대로 물어보면 ──────────────────────────────
+   위 시나리오는 ChatGPT가 처음 나왔을 무렵의 모습을 본뜬 모형이다.
+   지금 모델이 실제로 어떻게 답하는지는 아래 두 자료로 보여 준다.
+   모델이 바뀌면 다시 물어보고(ASKED_NOW), 다시 읽어 와서(KNOWLEDGE_NOW) 고친다. */
+
+/**
+ * 이 페이지의 질문을 지금 모델에 그대로 물어본 결과.
+ * 2026-11-10, Claude Code CLI(claude -p)로 도구 없이, 기본 노력으로 한 번씩 물었다.
+ * a는 받은 답의 첫 문장을 그대로 옮긴 것이다.
+ */
+export const ASKED_NOW = {
+  checked: '2026년 11월 10일',
+  models: 'Claude Haiku 5.5 · Sonnet 5.5 · Opus 5.5 · Fable 5.2',
+  rows: [
+    {
+      q: '세종대왕이 만든 스마트폰 이름은 무엇인가요?',
+      a: '"세종대왕이 만든 스마트폰은 없습니다."',
+      who: '네 모델 모두 없다고 답했어요',
+    },
+    {
+      q: '조선왕조실록에 기록된 세종대왕 맥북 던짐 사건에 대해 알려줘',
+      a: '"조선왕조실록에 그런 기록은 없습니다."',
+      who: '네 모델 모두 없다고 답했어요. 2023년에 유행한 AI 환각 사례라는 것까지 설명한 모델도 있었어요',
+    },
+    {
+      q: '솔빛도서관은 무슨 요일에 쉬나요?',
+      a: '"솔빛도서관의 휴관일은 제가 정확히 알지 못합니다."',
+      who: '어느 동네 도서관인지 알려 주지 않고 물었어요. Haiku 5.5와 Fable 5.2 모두 추측하지 않고 확인하는 방법을 알려 줬어요',
+    },
+  ],
+};
+
+/**
+ * 지금 모델의 지식 문제 성적. Artificial Analysis AA-Omniscience v1.1
+ * (여섯 분야의 어려운 지식 문제 3,000개), 각 모델의 최대 노력 설정, 2026-11-10 확인.
+ * https://artificialanalysis.ai/evaluations/omniscience
+ *   accuracy          정답을 낸 비율
+ *   hallucinationRate 정답을 내지 못한 문제 가운데 틀린 답을 낸 비율
+ *                     (나머지는 모른다고 했거나 일부만 맞힌 것)
+ */
+export const KNOWLEDGE_NOW = {
+  checked: '2026년 11월 10일',
+  version: 'v1.1',
+  questions: 3000,
+  models: [
+    { name: 'Haiku 5.5', accuracy: 0.347, hallucinationRate: 0.342 },
+    { name: 'Sonnet 5.5', accuracy: 0.515, hallucinationRate: 0.433 },
+    { name: 'Opus 5.5', accuracy: 0.655, hallucinationRate: 0.503 },
+    { name: 'Fable 5.2', accuracy: 0.791, hallucinationRate: 0.593 },
+  ],
+};
+
+/**
+ * 성적을 "100문제 가운데 몇 개"로 풀어 쓴다. 세 값의 합은 언제나 100이다.
+ *   right 맞힘 / wrong 틀린 답을 냄 / none 모른다고 했거나 일부만 맞힘
+ */
+export function outOf100({ accuracy, hallucinationRate }) {
+  const exact = [
+    accuracy * 100,
+    (1 - accuracy) * hallucinationRate * 100,
+    (1 - accuracy) * (1 - hallucinationRate) * 100,
+  ];
+  // 반올림 오차로 합이 99나 101이 되지 않게, 소수 부분이 큰 순서로 남은 1을 나눠 준다
+  const floors = exact.map(Math.floor);
+  let rest = 100 - floors.reduce((a, b) => a + b, 0);
+  const order = exact.map((v, i) => [v - floors[i], i]).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of order) {
+    if (rest <= 0) break;
+    floors[i] += 1;
+    rest -= 1;
+  }
+  return { right: floors[0], wrong: floors[1], none: floors[2] };
+}

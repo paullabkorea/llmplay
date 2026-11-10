@@ -1,6 +1,7 @@
 // hallucination.test.mjs — '환각의 비밀' 시나리오 검증.
 // 브라우저 없이 실행: node tests/hallucination.test.mjs
-import { TWIN, HONEST_TOKENS } from '../js/hallucination/data.js';
+import { readFileSync } from 'node:fs';
+import { TWIN, HONEST_TOKENS, ASKED_NOW, KNOWLEDGE_NOW, outOf100 } from '../js/hallucination/data.js';
 import { getDistribution, sampleIndex } from '../js/core/model.js';
 import { END_TOKEN } from '../js/config.js';
 
@@ -64,6 +65,31 @@ for (const scenario of [TWIN.real, TWIN.fake]) {
     fail(`평균 확신도 차이가 너무 큼: 진짜 ${avgReal} vs 가짜 ${avgFake}`);
   }
   console.log(`평균 확신도 — 진짜 ${(avgReal * 100).toFixed(0)}% vs 가짜 ${(avgFake * 100).toFixed(0)}%`);
+}
+
+// 5) '지금 AI에게 그대로 물어보면': 100문제로 풀어 쓴 값의 합은 100이고,
+//    화면의 정리 문구("큰 모델일수록 맞히는 문제가 많아지지만 가장 큰 모델도 틀린 답을 낸다")가 데이터와 맞아야 한다
+{
+  const scores = KNOWLEDGE_NOW.models.map((m) => ({ name: m.name, ...outOf100(m) }));
+  for (const s of scores) {
+    if (s.right + s.wrong + s.none !== 100) fail(`${s.name}: 100문제 합이 ${s.right + s.wrong + s.none}`);
+    if (s.right < 0 || s.wrong < 0 || s.none < 0) fail(`${s.name}: 음수 칸`);
+  }
+  for (let i = 1; i < scores.length; i++) {
+    if (scores[i].right <= scores[i - 1].right) fail(`${scores[i].name}: 큰 모델인데 맞힌 문제가 늘지 않음 (정리 문구를 고칠 것)`);
+  }
+  const top = scores.at(-1);
+  if (top.wrong < 5) fail(`가장 큰 모델의 틀린 답이 ${top.wrong}개뿐: "여전히 틀린 답을 낸다"는 문구를 다시 볼 것`);
+  // 반올림 검산: 정답 79.1%, 환각률 59.3%면 맞힘 79, 틀림 12, 나머지 9
+  const check = outOf100({ accuracy: 0.791, hallucinationRate: 0.593 });
+  if (check.right !== 79 || check.wrong !== 12 || check.none !== 9) fail(`outOf100 계산이 다름: ${JSON.stringify(check)}`);
+  if (ASKED_NOW.rows.length < 2) fail('지금 모델에 물어본 결과가 비어 있음');
+  // 화면에 채울 자리가 HTML에 있어야 한다
+  const html = readFileSync(new URL('../hallucination.html', import.meta.url), 'utf8');
+  for (const id of ['now-asked', 'now-asked-source', 'now-bars', 'now-lesson', 'now-knowledge-source']) {
+    if (!html.includes(`id="${id}"`)) fail(`hallucination.html에 #${id} 자리가 없음`);
+  }
+  console.log(`지금 모델 100문제: ${scores.map((s) => `${s.name} ${s.right}/${s.wrong}/${s.none}`).join(' · ')}`);
 }
 
 console.log(failures === 0 ? '\n모든 테스트 통과 ✅' : `\n실패 ${failures}건 ❌`);

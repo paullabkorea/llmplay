@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/twin.css" />
+  <link rel="stylesheet" href="css/now.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="주 메뉴">
@@ -129,6 +130,36 @@
       </div>
     </section>
 
+    <!-- ───────── 지금 AI에게 그대로 물어보면 ───────── -->
+    <section class="now" aria-label="지금 AI에게 그대로 물어보면">
+      <h2 class="learn-title">지금 AI에게 그대로 물어보면?</h2>
+      <p class="learn-sub">위 시뮬레이션은 ChatGPT가 처음 나왔을 무렵의 모습이에요. 지금은 무엇이 달라졌고, 무엇이 그대로일까요</p>
+
+      <div class="panel now-panel">
+        <h3 class="panel-title">달라진 것: 티 나는 질문에는 속지 않아요</h3>
+        <table class="now-table">
+          <thead>
+            <tr><th scope="col">물어본 것</th><th scope="col">받은 답</th></tr>
+          </thead>
+          <tbody id="now-asked"></tbody>
+        </table>
+        <p class="now-source" id="now-asked-source"></p>
+      </div>
+
+      <div class="panel now-panel">
+        <h3 class="panel-title">그대로인 것: 어려운 문제에서는 여전히 틀린 답을 내요</h3>
+        <p class="panel-sub">전문 분야의 어려운 지식 문제 100개를 물으면 모델마다 답이 이렇게 갈려요.</p>
+        <div class="now-legend" aria-hidden="true">
+          <span class="now-key" style="--key: var(--accent)">맞힘</span>
+          <span class="now-key" style="--key: #e11d48">틀린 답을 냄</span>
+          <span class="now-key" style="--key: #fbbf24">모른다고 답함</span>
+        </div>
+        <div class="now-bars" id="now-bars"></div>
+        <p class="now-lesson" id="now-lesson"></p>
+        <p class="now-source" id="now-knowledge-source"></p>
+      </div>
+    </section>
+
     <!-- ───────── 핵심 개념 ───────── -->
     <section class="learn" aria-label="핵심 개념">
       <h2 class="learn-title">핵심 개념</h2>
@@ -153,7 +184,8 @@
             <p>
               훈련 데이터 속 문장들은 대부분 질문에 <strong>답을 하는</strong> 글이에요.
               그래서 "모르겠어요"가 뽑힐 확률은 늘 작게 계산돼요. 요즘 모델은
-              모를 때 모른다고 말하도록 <em>추가 훈련</em>을 받지만, 원리가 확률 뽑기인
+              모를 때 모른다고 말하도록 <em>추가 훈련</em>을 받아서, 위에서 봤듯
+              티 나는 질문에는 "없다"고 답해요. 그래도 원리가 확률 뽑기인
               이상 완전히 사라지지는 않아요.
             </p>
           </div>
@@ -163,10 +195,12 @@
           <button class="concept-btn" type="button" aria-expanded="false">어떻게 줄일 수 있을까?</button>
           <div class="concept-pop" hidden>
             <p>
-              질문에 <strong>"모르면 모른다고 답해 줘"</strong>라고 덧붙이기,
-              <strong>출처를 함께</strong> 요구하기, 검색 결과나 자료를
-              <a href="context.html">묶음</a>에 넣어 주기.
-              근거를 쥐여 주면 지어낼 이유가 줄어들어요.
+              가장 확실한 방법은 <strong>근거를 쥐여 주는 것</strong>이에요. 자료를 붙이거나
+              웹 검색을 켜면 그 내용이 <a href="context.html">묶음</a>에 들어가서,
+              지어내는 대신 자료에 적힌 말을 고르게 돼요.
+              <strong>"자료에 없으면 없다고 답해 줘"</strong>라고 덧붙이고,
+              어느 문장을 근거로 삼았는지 <strong>출처를 함께</strong> 달라고 하세요.
+              중요한 답은 새 대화에서 한 번 더 물어보세요. 두 답이 다르면 지어낸 것일 수 있어요.
             </p>
           </div>
         </div>
@@ -178,7 +212,8 @@
               <strong>말투의 확신 ≠ 사실</strong>이라는 것만 기억하면 돼요.
               이름·날짜·숫자·출처처럼 <em>틀리면 곤란한 정보</em>는 꼭 검증하는
               습관을 들이세요. 시뮬레이션에서 봤듯, 지어낸 답도 확신도는
-              진짜 답과 거의 같으니까요.
+              진짜 답과 거의 같으니까요. AI가 달아 준 출처도 눌러서
+              정말 그 내용이 적혀 있는지 확인해요.
             </p>
           </div>
         </div>
