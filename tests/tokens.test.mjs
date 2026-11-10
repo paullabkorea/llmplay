@@ -80,6 +80,9 @@ if (tokenize('   ').length !== 0) fail('공백이 토큰을 만듦');
       if (t.ko <= t.en) fail(`${t.id}: 한국어가 영어보다 적게 씀 — 페이지 이야기와 어긋남`);
       if (!html.includes(`${ratio(t)}배`)) fail(`${t.id}: 개념 카드에 ${ratio(t)}배가 없음(실측과 카드가 따로 놂)`);
     }
+    // "토큰 수는 모델마다 다르다"의 Claude 쪽 근거: 가격 문서 "Claude 4.7 and later models … approximately 30% more tokens"
+    const app = readFileSync(new URL('../js/tokens/app.js', import.meta.url), 'utf8');
+    if (!app.includes('4.7 이후 모델은 새 토크나이저') || !app.includes('약 30%')) fail('Claude 새 토크나이저(약 30% 더) 안내가 없음');
   }
 }
 

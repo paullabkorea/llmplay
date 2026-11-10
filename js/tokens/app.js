@@ -171,7 +171,8 @@ function initMeasured() {
   const [older, newer] = totals;
   box.appendChild(el('p', 'measured-lesson',
     `어휘표가 커지면서 ${ratio(older)}배가 ${ratio(newer)}배로 줄었지만, 한국어가 더 쓰는 방향은 그대로예요. ` +
-    '위 막대의 숫자는 모형의 값이고, 실제 수는 모델마다 달라요.'));
+    '위 막대의 숫자는 모형의 값이고, 실제 수는 모델마다 달라요. ' +
+    'Claude도 4.7 이후 모델은 새 토크나이저를 써서 같은 글이 토큰으로 약 30% 더 나온다고 공식 문서가 밝혀요.'));
 
   const details = el('details', 'measured-pairs');
   details.appendChild(el('summary', '', '어떤 문장으로 쟀나요?'));
