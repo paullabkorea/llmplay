@@ -152,11 +152,24 @@
         <div class="now-legend" aria-hidden="true">
           <span class="now-key" style="--key: var(--accent)">맞힘</span>
           <span class="now-key" style="--key: #e11d48">틀린 답을 냄</span>
-          <span class="now-key" style="--key: #fbbf24">모른다고 답함</span>
+          <span class="now-key" style="--key: #fbbf24">모른다고 함·일부만 맞힘</span>
         </div>
         <div class="now-bars" id="now-bars"></div>
         <p class="now-lesson" id="now-lesson"></p>
         <p class="now-source" id="now-knowledge-source"></p>
+      </div>
+
+      <div class="panel now-panel">
+        <h3 class="panel-title">그대로인 것: 그럴듯한 숫자는 틀려도 티가 나지 않아요</h3>
+        <p class="panel-sub" id="now-subtle-q"></p>
+        <table class="now-table">
+          <thead>
+            <tr><th scope="col">물어본 때</th><th scope="col">받은 답</th></tr>
+          </thead>
+          <tbody id="now-subtle"></tbody>
+        </table>
+        <p class="now-lesson" id="now-subtle-lesson"></p>
+        <p class="now-source" id="now-subtle-source"></p>
       </div>
     </section>
 

@@ -8,7 +8,8 @@ import { el } from '../utils.js';
  * @param tbody  채울 <tbody>
  * @param rows   [{ q, a, note?, ok?, tokens? }]
  *               q 물어본 것, a 받은 답, note 답 아래 작은 설명,
- *               ok 참이면 답 옆에 '정답' 표시, tokens 답을 내려고 만든 토큰(글자)
+ *               ok 참이면 답 옆에 '정답', 거짓(false)이면 '틀림' 표시(없으면 표시 안 함),
+ *               tokens 답을 내려고 만든 토큰(글자)
  * @param labels { q, a, tokens? } 좁은 화면에서 칸 앞에 붙는 이름. tokens가 있으면 토큰 칸도 그린다.
  */
 export function renderAskedTable(tbody, rows, labels) {
@@ -22,7 +23,8 @@ export function renderAskedTable(tbody, rows, labels) {
 
     const a = el('td', 'now-a', row.a);
     a.dataset.label = labels.a;
-    if (row.ok) a.appendChild(el('span', 'now-ok', '정답'));
+    if (row.ok === true) a.appendChild(el('span', 'now-ok', '정답'));
+    else if (row.ok === false) a.appendChild(el('span', 'now-ok now-bad', '틀림'));
     if (row.note) a.appendChild(el('small', '', row.note));
     tr.appendChild(a);
 

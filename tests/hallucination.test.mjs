@@ -1,7 +1,7 @@
 // hallucination.test.mjs — '환각의 비밀' 시나리오 검증.
 // 브라우저 없이 실행: node tests/hallucination.test.mjs
 import { readFileSync } from 'node:fs';
-import { TWIN, HONEST_TOKENS, ASKED_NOW, KNOWLEDGE_NOW, outOf100 } from '../js/hallucination/data.js';
+import { TWIN, HONEST_TOKENS, ASKED_NOW, KNOWLEDGE_NOW, SUBTLE_NOW, outOf100 } from '../js/hallucination/data.js';
 import { getDistribution, sampleIndex } from '../js/core/model.js';
 import { END_TOKEN } from '../js/config.js';
 
@@ -84,9 +84,21 @@ for (const scenario of [TWIN.real, TWIN.fake]) {
   const check = outOf100({ accuracy: 0.791, hallucinationRate: 0.593 });
   if (check.right !== 79 || check.wrong !== 12 || check.none !== 9) fail(`outOf100 계산이 다름: ${JSON.stringify(check)}`);
   if (ASKED_NOW.rows.length < 2) fail('지금 모델에 물어본 결과가 비어 있음');
+  // "모르는 문제만 놓고 보면 큰 모델이 오히려 더 자주 지어냈다"는 문구
+  const hall = (n) => KNOWLEDGE_NOW.models.find((m) => m.name === n).hallucinationRate;
+  if (!(hall(top.name) > hall(scores[0].name))) fail('큰 모델의 환각률이 작은 모델보다 높다는 문구가 데이터와 맞지 않음');
+  // 받은 답마다 어느 모델의 문장인지 밝혀야 한다(네 모델의 답이 서로 달랐다)
+  for (const r of ASKED_NOW.rows) if (!/의 첫 문장이에요/.test(r.note)) fail(`${r.q}: 인용한 문장이 어느 모델의 것인지 없음`);
+  // 그럴듯한 숫자: 틀린 답이 있어야 '그대로인 것'이 되고, 맞는 답은 정답과 같아야 한다
+  const wrongs = SUBTLE_NOW.rows.filter((r) => r.ok === false);
+  const rights = SUBTLE_NOW.rows.filter((r) => r.ok === true);
+  if (wrongs.length < 1) fail('그럴듯한 숫자 예시에 틀린 답이 없음');
+  if (!rights.every((r) => r.a.includes(SUBTLE_NOW.truth))) fail('정답 표시한 답이 정답과 다름');
+  if (wrongs.some((r) => r.a.includes(SUBTLE_NOW.truth))) fail('틀림 표시한 답에 정답이 들어 있음');
   // 화면에 채울 자리가 HTML에 있어야 한다
   const html = readFileSync(new URL('../hallucination.html', import.meta.url), 'utf8');
-  for (const id of ['now-asked', 'now-asked-source', 'now-bars', 'now-lesson', 'now-knowledge-source']) {
+  for (const id of ['now-asked', 'now-asked-source', 'now-bars', 'now-lesson', 'now-knowledge-source',
+    'now-subtle', 'now-subtle-q', 'now-subtle-lesson', 'now-subtle-source']) {
     if (!html.includes(`id="${id}"`)) fail(`hallucination.html에 #${id} 자리가 없음`);
   }
   console.log(`지금 모델 100문제: ${scores.map((s) => `${s.name} ${s.right}/${s.wrong}/${s.none}`).join(' · ')}`);

@@ -81,6 +81,11 @@
   white-space: nowrap;
 }
 
+.now-ok.now-bad {
+  color: #9f1239;                      /* rose-800 */
+  background: #ffe4e6;                 /* rose-100 */
+}
+
 /* ── 정리 한마디 ── */
 .now-lesson {
   background: var(--accent-soft);
