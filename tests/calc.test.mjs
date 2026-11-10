@@ -84,5 +84,27 @@ for (const scenario of [CALC_TWIN.easy, CALC_TWIN.hard]) {
   console.log(`일의 자리 2가 든 조각의 변화: ${seq.join(' → ')}`);
 }
 
+// 7) '지금 AI에게 그대로 물어보면': 화면의 '정답' 표시가 실제 계산과 같아야 하고, 표를 채울 자리가 HTML에 있어야 한다
+{
+  const { ASKED_NOW } = await import('../js/calc/data.js');
+  const { readFileSync } = await import('node:fs');
+  const digits = (t) => t.replace(/[^0-9]/g, '');
+  const truth = {
+    '12 + 34': 12n + 34n,
+    '48,372 × 2,917': 48372n * 2917n,
+    '483,729,174,856 × 917,485,672,931': 483729174856n * 917485672931n,
+  };
+  for (const row of ASKED_NOW.rows) {
+    if (!(row.q in truth)) { fail(`검산표에 없는 문제: ${row.q}`); continue; }
+    const right = String(truth[row.q]) === digits(row.a);
+    if (right !== Boolean(row.ok)) fail(`${row.q}: 받은 답 ${row.a}의 정답 표시가 실제와 다름`);
+  }
+  const html = readFileSync(new URL('../calc.html', import.meta.url), 'utf8');
+  for (const id of ['now-asked', 'now-asked-source']) {
+    if (!html.includes(`id="${id}"`)) fail(`calc.html에 #${id} 자리가 없음`);
+  }
+  console.log(`지금 모델에 물어본 계산 ${ASKED_NOW.rows.length}개: 정답 표시 검산 완료`);
+}
+
 console.log(failures === 0 ? '\n모든 테스트 통과 ✅' : `\n실패 ${failures}건 ❌`);
 process.exit(failures === 0 ? 0 : 1);

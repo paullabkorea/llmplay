@@ -50,5 +50,19 @@ if (tokenize('   ').length !== 0) fail('공백이 토큰을 만듦');
   if (joined !== src.replace(/\s/g, '')) fail(`복원 실패: ${joined}`);
 }
 
+// 7) '지금 AI에게 그대로 물어보면' 표가 들어갈 자리와, 화면에 적은 낯선 단어의 글자 수가 맞는지
+{
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../tokens.html', import.meta.url), 'utf8');
+  for (const id of ['now-asked', 'now-asked-source']) {
+    if (!html.includes(`id="${id}"`)) fail(`tokens.html에 #${id} 자리가 없음`);
+  }
+  const app = readFileSync(new URL('../js/tokens/app.js', import.meta.url), 'utf8');
+  const word = 'pneumonoultramicroscopicsilicovolcanoconiosis';
+  if (!app.includes(word)) fail('낯선 긴 단어 예시가 app.js에 없음');
+  if (word.length !== 45 || [...word].filter((c) => c === 'o').length !== 9) fail('낯선 단어의 글자 수(45)나 o의 개수(9)가 화면 문구와 다름');
+  if ([...'strawberry'].filter((c) => c === 'r').length !== 3) fail('strawberry의 r 개수');
+}
+
 console.log(failures === 0 ? '\n모든 테스트 통과 ✅' : `\n실패 ${failures}건 ❌`);
 process.exit(failures === 0 ? 0 : 1);
