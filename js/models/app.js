@@ -9,7 +9,7 @@ import { initConcepts } from '../ui/concepts.js';
 import { MODELS, TASKS, USD_TO_KRW, SOURCE, PREVIOUS_TOP, EFFORT, EFFORT_LEVELS } from './data.js';
 import {
   costPer1000, recommend, summarize, times, formatPrice, josa,
-  formatTokensM, effortSummary, effortCrossover,
+  formatTokensK, formatTaskCost, effortSummary, effortCrossover,
 } from './logic.js';
 
 /* ── 문구 속 숫자 채우기 ── */
@@ -269,7 +269,7 @@ function selectSizeModel(index) {
   } else {
     const ratio = times(m.perf / base.perf);
     const prev = MODELS[index - 1];
-    // 다이얼을 늘렸는데 점수가 오히려 낮아지는 경우도 있다(한 세대 전: Fable 5.1 < Opus 5.5).
+    // 다이얼을 늘렸는데 점수가 오히려 낮아지는 경우도 있다(Fable 5.2 < Opus 5.6).
     const tail =
       m.perf > prev.perf
         ? '다이얼과 학습을 늘릴수록 성능은 오르지만, 갈수록 조금씩만 올라요.'
@@ -380,18 +380,7 @@ const effortRow = $('#effort-row');
 const effortVerdict = $('#effort-verdict');
 const effortCross = $('#effort-cross');
 // 토큰 막대는 모델을 바꿔도 같은 눈금을 써서 모델끼리도 견줄 수 있게 한다
-const EFFORT_TOKEN_MAX = Math.max(...Object.values(EFFORT).flatMap((e) => e.tokensM));
-
-/** 막대 위 짧은 표시: 21.3 → '2,130만', 335 → '3.35억' */
-function shortTokens(tokensM) {
-  if (tokensM >= 100) return `${Math.round(tokensM) / 100}억`;
-  return `${Math.round(tokensM * 100).toLocaleString('ko-KR')}만`;
-}
-
-function roundUsd(usd) {
-  const step = usd >= 1000 ? 50 : 10;
-  return `약 ${(Math.round(usd / step) * step).toLocaleString('ko-KR')}달러`;
-}
+const EFFORT_TOKEN_MAX = Math.max(...Object.values(EFFORT).flatMap((e) => e.tokensK));
 
 function selectEffortModel(index) {
   const m = MODELS[index];
@@ -410,9 +399,9 @@ function selectEffortModel(index) {
   );
   renderBarChart(
     $('#chart-effort-tokens'),
-    EFFORT_LEVELS.map((label, i) => ({ label, value: effort.tokensM[i] })),
+    EFFORT_LEVELS.map((label, i) => ({ label, value: effort.tokensK[i] })),
     EFFORT_TOKEN_MAX,
-    shortTokens,
+    formatTokensK,
   );
 
   const s = effortSummary(effort);
@@ -422,9 +411,10 @@ function selectEffortModel(index) {
   const p = el('p');
   p.innerHTML =
     `<strong>${m.name}</strong>의 노력을 '${first}'에서 '${last}'${josa(last, '으로', '로')} 올리면 점수는 ${s.lowPerf}점에서 ` +
-    `${s.maxPerf}점으로 <strong>${s.gain}점</strong> 올라요. 그 대신 시험을 푸는 동안 만든 토큰은 ` +
-    `${formatTokensM(effort.tokensM[0])} 개에서 ${formatTokensM(effort.tokensM[effort.tokensM.length - 1])} 개로 ` +
-    `<strong>${times(s.tokenRatio)}</strong>가 돼요. 그만큼 더 오래 걸리고 더 비싸요.`;
+    `${s.maxPerf}점으로 <strong>${s.gain}점</strong> 올라요. 그 대신 과제 하나에 쓰는 토큰은 ` +
+    `${formatTokensK(effort.tokensK[0])} 개에서 ${formatTokensK(effort.tokensK[effort.tokensK.length - 1])} 개로 ` +
+    `<strong>${times(s.tokenRatio)}</strong>, 드는 값은 ${formatTaskCost(effort.cost[0])}에서 ` +
+    `${formatTaskCost(effort.cost[effort.cost.length - 1])}로 <strong>${times(s.costRatio)}</strong>가 돼요.`;
   effortVerdict.appendChild(p);
 }
 
@@ -440,18 +430,18 @@ const widestEffort = MODELS.reduce((best, m, i) =>
   (effortSummary(EFFORT[m.name]).gain > effortSummary(EFFORT[MODELS[best].name]).gain ? i : best), 0);
 selectEffortModel(widestEffort);
 
-// 큰 모델을 가볍게 쓴 것과 작은 모델을 끝까지 밀어붙인 것의 점수가 비슷할 때, 값을 견준 한 줄
+// 똑똑한 모델을 가볍게 쓴 것과 더 싼 모델을 끝까지 밀어붙인 것의 점수가 비슷할 때, 값을 견준 한 줄
 const cross = effortCrossover(MODELS, EFFORT);
 if (cross) {
   const first = EFFORT_LEVELS[0];
   const last = EFFORT_LEVELS[EFFORT_LEVELS.length - 1];
-  const cheaperBig = cross.bigCost < cross.smallCost;
+  const same = cross.bigPerf === cross.smallPerf ? '과 같은데' : '과 비슷한데';
   effortCross.innerHTML =
     `눈여겨볼 점: <strong>${cross.big.name}</strong>${josa(cross.big.name, '을', '를')} '${first}'${josa(first, '으로', '로')} 쓰면 ${cross.bigPerf}점이에요. ` +
-    `<strong>${cross.small.name}</strong>${josa(cross.small.name, '을', '를')} '${last}'${josa(last, '으로', '로')} 올린 ${cross.smallPerf}점과 비슷한데, ` +
-    `시험 전체에 쓴 출력 토큰 값은 ${roundUsd(cross.bigCost)}와 ${roundUsd(cross.smallCost)}예요. ` +
-    (cheaperBig
-      ? '큰 모델을 가볍게 쓰는 쪽이, 작은 모델을 끝까지 밀어붙이는 쪽보다 쌀 때도 있어요. '
+    `<strong>${cross.small.name}</strong>${josa(cross.small.name, '을', '를')} '${last}'${josa(last, '으로', '로')} 올린 ${cross.smallPerf}점${same}, ` +
+    `과제 하나에 드는 값은 <strong>${formatTaskCost(cross.bigCost)}</strong>와 <strong>${formatTaskCost(cross.smallCost)}</strong>예요. ` +
+    (cross.bigCost < cross.smallCost
+      ? '토큰값이 비싼 모델을 가볍게 쓰는 쪽이, 싼 모델을 끝까지 밀어붙이는 쪽보다 쌀 때도 있어요. '
       : '점수가 비슷해도 드는 값은 이렇게 달라요. ') +
     `그래서 고를 것은 모델 하나가 아니라 <strong>모델과 노력의 조합</strong>이에요.`;
 } else {

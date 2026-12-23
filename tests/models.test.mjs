@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { MODELS, TASKS, SOURCE, PREVIOUS_TOP, EFFORT, EFFORT_LEVELS } from '../js/models/data.js';
 import {
   costPer1000, recommend, summarize, times, formatPrice, josa,
-  formatTokensM, outputCost, effortSummary, effortCrossover,
+  formatTokensK, formatTaskCost, effortSummary, effortCrossover,
 } from '../js/models/logic.js';
 
 // 그래프와 다이얼 판은 MODELS가 가격 순(싼 것부터)이라고 가정한다.
@@ -25,30 +25,29 @@ for (let i = 1; i < MODELS.length; i++) {
 
 const s = summarize(MODELS, PREVIOUS_TOP);
 
-// '비싼 모델이 항상 정답일까' 카드와 데모 3 설명은 다음 세 가지를 말한다.
+// '비싼 모델이 항상 정답일까' 카드와 데모 3·5 설명은 다음 세 가지를 말한다.
 // 하나라도 깨지면 models.html의 그 문구를 데이터에 맞게 다시 써야 한다.
-// 1) 지금은 가장 비싼 모델이 점수도 1등이다.
-assert.equal(s.priciest, s.best, '가장 비싼 모델이 1등이 아니게 됐다면 models.html의 개념 카드와 데모 3 설명을 고칠 것');
-// 2) 그래도 값이 뛰는 만큼 점수가 오르지는 않는다(값 배수가 점수 배수보다 훨씬 크다).
 const priciest = MODELS[MODELS.length - 1];
+const best = MODELS.find((m) => m.name === s.best);
+// 1) 점수 1등은 가장 비싼 모델이 아니라 값이 그 절반인 모델이다.
+assert.notEqual(s.priciest, s.best, '가장 비싼 모델이 1등이 됐다면 models.html의 개념 카드와 데모 3·5 설명을 고칠 것');
+assert.equal(priciest.input / best.input, 2, '"값이 그 절반"이라는 문구가 맞지 않음');
+// 2) 값이 뛰는 만큼 점수가 오르지는 않는다(값 배수가 점수 배수보다 훨씬 크다).
 assert.ok(priciest.input / MODELS[0].input > 10 * (priciest.perf / MODELS[0].perf), '값 차이가 점수 차이보다 훨씬 크다는 문구가 맞지 않음');
-// 3) 한 세대 전의 가장 비싼 모델은 지금의 더 싼 모델보다 점수가 낮았다.
+// 3) '새 모델이 나오면 더 비싸질까' 카드: 최상위 모델은 바로 전 세대보다 싸다.
 assert.ok(PREVIOUS_TOP.input > priciest.input, '한 세대 전 최상위 모델이 지금보다 비쌌다는 문구가 맞지 않음');
-assert.ok(s.prevTopBeater, '한 세대 전 최상위 모델보다 싸고 점수 높은 모델이 없음: 개념 카드 문구를 고칠 것');
-const beater = MODELS.find((m) => m.name === s.prevTopBeater);
-assert.ok(beater.input < PREVIOUS_TOP.input && beater.perf > PREVIOUS_TOP.perf);
-// '새 모델이 나오면 더 비싸질까' 카드: 최상위 모델은 값이 내리고 점수는 올랐다.
-assert.ok(priciest.perf > PREVIOUS_TOP.perf, '최상위 모델 점수가 올랐다는 문구가 맞지 않음');
 
 // 데모 4(노력): 모든 모델에 다섯 단계 값이 있고, 노력을 올리면 점수는 내려가지 않고 토큰은 늘어난다.
 for (const m of MODELS) {
   const e = EFFORT[m.name];
   assert.ok(e, `${m.name}: 노력 데이터 없음`);
   assert.equal(e.perf.length, EFFORT_LEVELS.length, `${m.name}: 노력 점수 개수`);
-  assert.equal(e.tokensM.length, EFFORT_LEVELS.length, `${m.name}: 노력 토큰 개수`);
+  assert.equal(e.tokensK.length, EFFORT_LEVELS.length, `${m.name}: 노력 토큰 개수`);
+  assert.equal(e.cost.length, EFFORT_LEVELS.length, `${m.name}: 노력 값 개수`);
   for (let i = 1; i < e.perf.length; i++) {
     assert.ok(e.perf[i] >= e.perf[i - 1], `${m.name}: 노력을 올렸는데 점수가 내려감`);
-    assert.ok(e.tokensM[i] > e.tokensM[i - 1], `${m.name}: 노력을 올렸는데 토큰이 줄어듦`);
+    assert.ok(e.tokensK[i] > e.tokensK[i - 1], `${m.name}: 노력을 올렸는데 토큰이 줄어듦`);
+    assert.ok(e.cost[i] > e.cost[i - 1], `${m.name}: 노력을 올렸는데 값이 줄어듦`);
   }
   // 데모 3과 데모 5의 점수는 '최대' 노력 점수와 같아야 한다.
   assert.equal(e.perf[e.perf.length - 1], m.perf, `${m.name}: 최대 노력 점수가 perf와 다름`);
@@ -56,11 +55,13 @@ for (const m of MODELS) {
   const es = effortSummary(e);
   assert.ok(es.tokenRatio > es.maxPerf / es.lowPerf, `${m.name}: 토큰이 점수보다 가파르게 는다는 문구가 맞지 않음`);
 }
-// '눈여겨볼 점' 한 줄: 가장 큰 모델의 가장 낮은 노력과 점수가 비슷한 작은 모델의 최대 노력이 있다.
+// '눈여겨볼 점' 한 줄: 점수 1등 모델의 가장 낮은 노력과 점수가 비슷한, 더 싼 모델의 최대 노력이 있다.
 const cross = effortCrossover(MODELS, EFFORT);
 assert.ok(cross, '점수가 비슷한 조합이 없으면 데모 4의 눈여겨볼 점 문구가 숨겨진다');
 assert.ok(Math.abs(cross.bigPerf - cross.smallPerf) <= 2);
-assert.equal(cross.bigCost, outputCost(cross.big, EFFORT[cross.big.name].tokensM[0]));
+assert.equal(cross.big, best);
+assert.ok(cross.small.input < cross.big.input);
+assert.equal(cross.bigCost, EFFORT[cross.big.name].cost[0]);
 
 // 데모 5: 쉬운 작업은 가장 싼 모델, 어려울수록 추천 모델이 같거나 비싸진다.
 const recos = TASKS.map((t) => recommend(MODELS, t));
@@ -71,9 +72,10 @@ for (let i = 1; i < TASKS.length; i++) {
 // '보고서 초안'과 '코드 버그 찾기'의 추천이 겹치지 않아야 두 작업을 비교하는 의미가 있다.
 const label = (l) => TASKS.findIndex((t) => t.label === l);
 assert.notEqual(recos[label('보고서 초안 쓰기')], recos[label('코드 버그 찾기')]);
-// 가장 어려운 작업은 가장 큰 모델, 그리고 모든 모델이 적어도 한 번은 추천되어야 한다.
-assert.equal(recos[recos.length - 1], priciest, '가장 어려운 작업은 가장 큰 모델이 추천되어야 함');
-for (const m of MODELS) assert.ok(recos.includes(m), `${m.name}: 어떤 작업에도 추천되지 않음`);
+// 가장 어려운 작업은 점수 1등 모델이 추천되고, 가장 비싼 모델은 추천되지 않는다(데모 5 아래 안내 글이 그 까닭을 말한다).
+assert.equal(recos[recos.length - 1], best, '가장 어려운 작업은 점수 1등 모델이 추천되어야 함');
+assert.ok(!recos.includes(priciest), `${priciest.name}이 추천된다면 데모 5 아래 안내 글을 고칠 것`);
+for (const m of MODELS) if (m !== priciest) assert.ok(recos.includes(m), `${m.name}: 어떤 작업에도 추천되지 않음`);
 // 모든 작업에서 성능이 충분한 모델이 최소 하나는 있어야 한다.
 for (const t of TASKS) assert.ok(MODELS.some((m) => m.perf >= t.need), `${t.label}: 통과하는 모델 없음`);
 
@@ -94,9 +96,11 @@ assert.equal(josa('Fable 5.2', '을', '를'), '를');
 assert.equal(josa('모델', '은', '는'), '은');
 assert.equal(josa('낮음', '으로', '로'), '으로');
 assert.equal(josa('최대', '으로', '로'), '로');
-assert.equal(formatTokensM(21.1), '2,110만');
-assert.equal(formatTokensM(335), '3억 3,500만');
-assert.equal(formatTokensM(300), '3억');
+assert.equal(formatTokensK(24.6), '2.5만');
+assert.equal(formatTokensK(221), '22.1만');
+assert.equal(formatTokensK(100), '10만');
+assert.equal(formatTaskCost(1.44), '1.44달러');
+assert.equal(formatTaskCost(11), '11달러');
 
 // HTML의 data-fill 키는 모두 채울 값이 있어야 하고(오타로 빈칸이 남지 않게),
 // HTML에 미리 적어 둔 글자도 지금 데이터와 같아야 한다(스크립트가 돌기 전 화면과 검색 엔진이 읽는 글).

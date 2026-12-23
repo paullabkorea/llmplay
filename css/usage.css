@@ -588,6 +588,11 @@
 }
 
 @media (max-width: 640px) {
+  /* 막대 끝에 붙는 비율 글자 자리 */
+  .duo-bars {
+    padding-right: 10px;
+  }
+
   .top-cols {
     grid-template-columns: 1fr;
     gap: 18px;

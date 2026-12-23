@@ -32,7 +32,6 @@ export function summarize(models, prevTop) {
   const priciest = byInput[byInput.length - 1];
   const byPerf = [...models].sort((a, b) => b.perf - a.perf);
   const best = byPerf[0];
-  const runnerUp = byPerf[1];
   const worst = byPerf[byPerf.length - 1];
   const fastest = models.reduce((a, b) => (a.tps >= b.tps ? a : b));
   const slowest = models.reduce((a, b) => (a.tps <= b.tps ? a : b));
@@ -50,27 +49,18 @@ export function summarize(models, prevTop) {
     priciest: priciest.name,
     priciestPerf: `${priciest.perf}점`,
     priciestVsBest: times(priciest.input / best.input),
-    // 2등 모델과의 비교: 1등이 2등보다 몇 점 높고 값은 몇 배인가
-    runnerUp: runnerUp.name,
-    runnerUpPerf: `${runnerUp.perf}점`,
-    bestGap: `${best.perf - runnerUp.perf}점`,
-    bestVsRunnerUpPrice: times(best.input / runnerUp.input),
+    // 가장 비싼 모델은 가장 싼 모델보다 점수가 몇 배이고, 1등보다는 몇 점 낮은가
+    priciestPerfRatio: times(priciest.perf / cheapest.perf),
+    priciestGap: `${best.perf - priciest.perf}점`,
     fastest: fastest.name,
     speedRatio: times(fastest.tps / slowest.tps),
   };
 
   if (prevTop) {
-    // 한 세대 전 가장 비싼 모델보다 싸면서 점수가 높은 지금 모델 가운데 가장 높은 것
-    const beater = byPerf.find((m) => m.input < prevTop.input && m.perf > prevTop.perf && m !== priciest);
     Object.assign(summary, {
       prevTop: prevTop.name,
-      prevTopPerf: `${prevTop.perf}점`,
-      prevTopPrice: formatPrice(prevTop.input),
-      prevTopBeater: beater ? beater.name : '',
-      prevTopBeaterPerf: beater ? `${beater.perf}점` : '',
-      // 최상위 모델의 세대 교체: 값은 몇 % 내리고 점수는 몇 점에서 몇 점이 됐나
+      // 최상위 모델의 세대 교체: 값은 몇 % 내렸나
       topPriceDrop: `${Math.round((1 - priciest.input / prevTop.input) * 100)}%`,
-      topPrice: formatPrice(priciest.input),
     });
   }
   return summary;
@@ -78,18 +68,14 @@ export function summarize(models, prevTop) {
 
 /* ── 데모 4: 노력(생각 깊이) ── */
 
-/** 백만 개 단위 토큰 수를 한국어로: 21.1 → '2,110만', 335 → '3억 3,500만' */
-export function formatTokensM(tokensM) {
-  const man = Math.round(tokensM * 100); // 만 개 단위
-  const eok = Math.floor(man / 10000);
-  const rest = man % 10000;
-  if (eok === 0) return `${rest.toLocaleString('ko-KR')}만`;
-  return rest === 0 ? `${eok}억` : `${eok}억 ${rest.toLocaleString('ko-KR')}만`;
+/** 천 개 단위 토큰 수를 짧은 한국어로: 24.6 → '2.5만', 221 → '22.1만' */
+export function formatTokensK(tokensK) {
+  return `${(Math.round(tokensK) / 10).toLocaleString('ko-KR')}만`;
 }
 
-/** 시험 전체에서 만든 출력 토큰의 값(달러). 입력 토큰 값은 빠진 어림이다. */
-export function outputCost(model, tokensM) {
-  return tokensM * model.output;
+/** 과제 하나의 값: 1.44 → '1.44달러', 11 → '11달러' */
+export function formatTaskCost(usd) {
+  return `${usd.toLocaleString('en-US', { maximumFractionDigits: 2 })}달러`;
 }
 
 /** 한 모델의 가장 낮은 노력과 가장 높은 노력을 견준 요약 */
@@ -99,30 +85,31 @@ export function effortSummary(effort) {
     lowPerf: effort.perf[0],
     maxPerf: effort.perf[last],
     gain: effort.perf[last] - effort.perf[0],
-    tokenRatio: effort.tokensM[last] / effort.tokensM[0],
+    tokenRatio: effort.tokensK[last] / effort.tokensK[0],
+    costRatio: effort.cost[last] / effort.cost[0],
   };
 }
 
 /**
- * "큰 모델을 가볍게" 대 "작은 모델을 끝까지": 가장 비싼 모델의 가장 낮은 노력과
- * 점수가 가장 비슷한(2점 이내) 더 싼 모델의 가장 높은 노력을 찾아 출력 토큰 값을 견준다.
+ * "똑똑한 모델을 가볍게" 대 "더 싼 모델을 끝까지": 점수 1등 모델의 가장 낮은 노력과
+ * 점수가 가장 비슷한(2점 이내) 더 싼 모델의 가장 높은 노력을 찾아 과제당 값을 견준다.
  * 없으면 null.
  */
 export function effortCrossover(models, effortTable) {
-  const big = models.reduce((a, b) => (a.input >= b.input ? a : b));
-  const bigLow = { perf: effortTable[big.name].perf[0], cost: outputCost(big, effortTable[big.name].tokensM[0]) };
+  const big = models.reduce((a, b) => (a.perf >= b.perf ? a : b));
+  const bigEffort = effortTable[big.name];
   let found = null;
   for (const m of models) {
-    if (m === big) continue;
+    if (m.input >= big.input) continue;
     const e = effortTable[m.name];
     const last = e.perf.length - 1;
-    const diff = Math.abs(e.perf[last] - bigLow.perf);
+    const diff = Math.abs(e.perf[last] - bigEffort.perf[0]);
     if (diff <= 2 && (!found || diff < found.diff)) {
-      found = { diff, small: m, smallPerf: e.perf[last], smallCost: outputCost(m, e.tokensM[last]) };
+      found = { diff, small: m, smallPerf: e.perf[last], smallCost: e.cost[last] };
     }
   }
   if (!found) return null;
-  return { big, bigPerf: bigLow.perf, bigCost: bigLow.cost, small: found.small, smallPerf: found.smallPerf, smallCost: found.smallCost };
+  return { big, bigPerf: bigEffort.perf[0], bigCost: bigEffort.cost[0], small: found.small, smallPerf: found.smallPerf, smallCost: found.smallCost };
 }
 
 // 조사 고르기는 여러 페이지가 함께 쓰므로 utils.js에 있다. 기존 코드와 테스트를 위해 다시 내보낸다.

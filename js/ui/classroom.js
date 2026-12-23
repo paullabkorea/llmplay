@@ -100,6 +100,19 @@ export function initClassroom({ pageName, next, prev }) {
     if (!fits) sec.style.zoom = String(isSim ? min : Math.min(max, 1.5));
   }
 
+  /** 단추를 눌러 내용이 길어졌을 때: 더 줄여서 한 화면에 들어오면 줄이고, 아니면 지금 크기로 두고 굴려 본다. */
+  function refit() {
+    if (!big || main.scrollHeight - main.clientHeight <= 4) return;
+    const sec = scenes[at];
+    const now = Number(sec.style.zoom) || 1;
+    for (let z = now - 0.04; z >= 1.1; z -= 0.04) {
+      sec.style.zoom = String(z);
+      if (main.scrollHeight - main.clientHeight <= 4) return;
+    }
+    sec.style.zoom = String(now);
+  }
+  main.addEventListener('click', () => { if (big) setTimeout(refit, 350); });
+
   function show(i) {
     at = Math.min(scenes.length - 1, Math.max(0, i));
     scenes.forEach((s, k) => {
