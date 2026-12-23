@@ -471,7 +471,7 @@ input[type="range"] {
 .concept-pop {
   position: absolute;
   bottom: calc(100% + 14px);
-  left: 50%;
+  left: calc(50% + var(--pop-shift, 0px));
   transform: translateX(-50%);
   width: min(400px, calc(100vw - 40px));
   z-index: 30;
@@ -498,10 +498,23 @@ input[type="range"] {
   content: '';
   position: absolute;
   top: 100%;
-  left: 50%;
+  left: calc(50% - var(--pop-shift, 0px));
   transform: translateX(-50%);
   border: 8px solid transparent;
   border-top-color: var(--panel);
+}
+
+/* 위쪽 자리가 모자랄 때(js/ui/concepts.js): 버튼 아래에 열고 꼬리는 위로 */
+.concept-pop.below {
+  top: calc(100% + 14px);
+  bottom: auto;
+}
+
+.concept-pop.below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--panel);
 }
 
 .concept-pop strong { color: var(--text); }
