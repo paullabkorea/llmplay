@@ -11,7 +11,7 @@ const TEXTS = {
   },
   tokenizeAgain: {
     badge: '1단계 · 토큰화',
-    html: '방금 만든 단어까지 합쳐서, <strong>문장 전체를 처음부터 다시</strong> 조각내요. AI는 매번 전체를 다시 읽어요!',
+    html: '방금 만든 단어까지 합친 <strong>문장 전체가 다시</strong> 들어가요. 다음 단어는 <strong>지금까지의 글 전부</strong>를 보고 정해요.',
   },
   embed: {
     badge: '2단계 · 숫자 변환',
