@@ -50,14 +50,14 @@ initTwinSim(
       pick: '2단계: 확률 룰렛을 돌려 조각 하나를 뽑아 답에 붙여요',
       done: '끝! 두 답을 진짜 정답과 비교해 보세요',
     },
-    buildVerdict({ avg, states }) {
+    buildVerdict({ states }) {
       const easyAnswer = joinNumber(states.easy.generated);
       const hardHonest = states.hard.generated.some((t) => HONEST_TOKENS.has(t));
       const hardAnswer = joinNumber(states.hard.generated);
 
       const easyPart = easyAnswer === CORRECT.easy
         ? `왼쪽 답 <strong>${easyAnswer}</strong>은 정답이에요. 하지만 계산해서 맞힌 게 아니라, ` +
-          `훈련 데이터에서 수없이 본 문제라 "46"의 확률이 ${formatPct(avg.easy)}로 높았을 뿐이에요. 사실상 <strong>암기</strong>인 거예요.`
+          `훈련 데이터에서 수없이 본 문제라 "46"의 확률이 ${formatPct(getEasyP())}로 높았을 뿐이에요. 사실상 <strong>암기</strong>인 거예요.`
         : `왼쪽 답 <strong>${easyAnswer}</strong>은 틀렸어요! 정답 후보(46)의 확률이 압도적이어도 ` +
           `룰렛이라 아주 가끔 다른 숫자가 뽑혀요. 쉬운 계산조차 <strong>계산이 아니라 확률 뽑기</strong>라는 증거예요.`;
 
@@ -65,12 +65,18 @@ initTwinSim(
         ? `오른쪽은 운 좋게 <strong>"계산기가 필요해요"</strong>가 뽑혔네요! 하지만 처음 확률표에서 이 후보는 ` +
           `${formatPct(getHonestP())}뿐이었어요. '처음부터'를 눌러 다시 돌리면 대부분 그럴듯한 가짜 숫자가 나와요.`
         : `오른쪽 답 <strong>${hardAnswer}</strong>는 자릿수 느낌만 그럴듯할 뿐, ` +
-          `진짜 정답 <strong>${CORRECT.hard}</strong>가 아니에요. 그런데도 평균 확신도는 ${formatPct(avg.hard)}나 돼요. 당당하게 틀린 거예요.`;
+          `진짜 정답 <strong>${CORRECT.hard}</strong>가 아니에요. 그런데도 자신 없다는 말 한마디 없이 답을 끝냈어요. 당당하게 틀린 거예요.`;
 
       return `${easyPart}<br />${hardPart}`;
     },
   },
 );
+
+// 왼쪽 첫 확률표에서 정답이 차지한 몫(답 끝까지 평균 낸 avg.easy와 다르다)
+function getEasyP() {
+  const first = CALC_TWIN.easy.transitions['='];
+  return first.find((c) => c.t === CORRECT.easy).w / first.reduce((n, c) => n + c.w, 0);
+}
 
 function getHonestP() {
   return getDistribution(CALC_TWIN.hard, CALC_TWIN.hard.prompt.at(-1))
