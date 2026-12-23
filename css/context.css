@@ -85,7 +85,7 @@
   margin-top: 4px;
   font-size: 0.8rem;
   opacity: 0.75;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   text-align: right;
 }
 
@@ -119,7 +119,7 @@
 }
 
 .req-tokens {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 1.5rem;
   color: var(--accent);
 }
@@ -200,7 +200,7 @@
 
 .block-label {
   font-size: 0.8rem;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   color: var(--text-dim);
   white-space: nowrap;
 }
@@ -280,7 +280,7 @@
 }
 
 .gauge-value {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-dim);

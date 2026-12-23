@@ -4,7 +4,7 @@
 //
 // 모델 가격·성능·노력·작업 데이터는 data.js, 비용·추천 계산은 logic.js에서 관리한다.
 
-import { $, el } from '../utils.js';
+import { $, el, CANVAS_FONT } from '../utils.js';
 import { initConcepts } from '../ui/concepts.js';
 import { MODELS, TASKS, USD_TO_KRW, SOURCE, PREVIOUS_TOP, EFFORT, EFFORT_LEVELS } from './data.js';
 import {
@@ -173,7 +173,7 @@ function drawCurve(selIndex) {
   ctx.clearRect(0, 0, W, H);
 
   // 가로 눈금선 (0, 50, 100점)
-  ctx.font = '11px sans-serif';
+  ctx.font = `11px ${CANVAS_FONT}`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   [0, 50, 100].forEach((v) => {
@@ -183,7 +183,7 @@ function drawCurve(selIndex) {
     ctx.moveTo(L, yOf(v));
     ctx.lineTo(W - R, yOf(v));
     ctx.stroke();
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#64748b';
     ctx.fillText(`${v}점`, L - 6, yOf(v));
   });
 
@@ -233,7 +233,7 @@ function drawCurve(selIndex) {
     ctx.stroke();
 
     if (sel) {
-      ctx.font = '700 12px sans-serif';
+      ctx.font = `700 12px ${CANVAS_FONT}`;
       ctx.fillStyle = '#3730a3';
       ctx.textAlign = 'center';
       ctx.fillText(`${m.perf}점`, labelX, y - 14);
@@ -241,8 +241,8 @@ function drawCurve(selIndex) {
 
     // 가로축 라벨: 모델 이름 + 다이얼 배수
     ctx.textAlign = 'center';
-    ctx.font = sel ? '700 11px sans-serif' : '11px sans-serif';
-    ctx.fillStyle = sel ? '#3730a3' : '#64748b';
+    ctx.font = sel ? `700 11px ${CANVAS_FONT}` : `11px ${CANVAS_FONT}`;
+    ctx.fillStyle = sel ? '#3730a3' : '#475569';
     ctx.fillText(m.name, labelX, H - B + 16);
     ctx.fillText(`다이얼 ${m.mult}`, labelX, H - B + 30);
   });

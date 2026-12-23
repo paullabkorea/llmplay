@@ -139,15 +139,18 @@ export function initNetworkView(engine, { canvas, calcCounter, paramLabel }, get
     requestAnimationFrame(frame);
   }
 
-  engine.addEventListener('reset', () => {
+  engine.addEventListener('reset', (e) => {
     animating = false;
     calcCounter.innerHTML = '&nbsp;';
-    resetAngles();
+    if (!e.detail.rewind) resetAngles();
     draw();
   });
 
   engine.addEventListener('stage', (e) => {
-    if (e.detail.stage === 'compute') startCompute();
+    if (e.detail.stage !== 'compute') return;
+    // 이전으로 돌아온 화면: 계산은 이미 끝나 있던 것이므로 결과만 적는다
+    if (e.detail.replay) calcCounter.textContent = `약 ${formatNumber(calcCount)}번 계산 완료`;
+    else startCompute();
   });
 
   resetAngles();

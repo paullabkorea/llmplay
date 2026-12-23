@@ -89,7 +89,7 @@
 }
 
 .tok-id {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 0.8rem;
   color: var(--text-dim);
 }
@@ -145,7 +145,7 @@
   border-radius: 8px;
   font-size: 1.3rem;
   font-weight: 600;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
 }
 
 .letter-r {
@@ -156,7 +156,7 @@
 
 .r-mark {
   color: #dc2626;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
 }
 
 .straw-tokens {
@@ -252,7 +252,7 @@
 .bar-en { background: #10b981; }     /* emerald-500 */
 
 .compare-count {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-dim);

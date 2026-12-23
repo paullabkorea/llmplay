@@ -1,5 +1,8 @@
 // utils.js — 여러 모듈에서 함께 쓰는 작은 도우미 함수들.
 
+/** 캔버스 글자에 쓰는 글꼴. CSS 변수를 못 읽으므로 본문 글꼴 순서를 여기에 한 번 더 적는다. */
+export const CANVAS_FONT = '"Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif';
+
 /** document.querySelector 축약 */
 export function $(selector) {
   return document.querySelector(selector);

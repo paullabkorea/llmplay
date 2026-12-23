@@ -7,9 +7,13 @@
 // UI 모듈들이 각자 구독해서 그림을 그린다. (유지보수 포인트!)
 //
 // 이벤트 종류:
-//  - 'reset'  : 시나리오가 (다시) 시작됨       detail = { scenario, tokens }
+//  - 'reset'  : 시나리오가 (다시) 시작됨       detail = { scenario, tokens, rewind? }
 //  - 'stage'  : 한 단계가 진행됨              detail = { stage, round, tokens, ... }
 //  - 'done'   : 문장 생성 완료                detail = { tokens, reason }
+//
+// 이전 단계로(prev): 단계마다 직전 상태를 쌓아 두었다가 되돌린 뒤, 그 단어 차례의 이벤트를
+// 다시 쏜다. rewind가 붙은 reset은 '처음부터'가 아니고, replay가 붙은 stage는
+// 움직임 없이 결과만 그리면 된다.
 
 import { STAGES, END_TOKEN } from '../config.js';
 import { getDistribution, sampleIndex } from './model.js';
@@ -30,6 +34,7 @@ export class GenerationEngine extends EventTarget {
     this.pickedIndex = -1; // 뽑힌 후보 인덱스
     this.done = false;
     this._pendingDone = null; // append 다음 next() 호출 때 'done'을 쏘기 위한 예약
+    this._history = [];    // '이전으로'용: { before: 직전 상태, detail: 그때 쏜 이벤트 내용 }
   }
 
   /** 프롬프트 + 지금까지 생성한 토큰 전체 */
@@ -70,10 +75,13 @@ export class GenerationEngine extends EventTarget {
   next() {
     if (!this.scenario || this.done) return null;
 
+    const before = this._snapshot();
+
     // 지난 append에서 문장이 끝났다면, 이번 호출에서 'done'을 알린다.
     // (append 연출을 볼 시간을 준 뒤 완료 메시지가 나오도록)
     if (this._pendingDone) {
       this.done = true;
+      this._history.push({ before, detail: null });
       this._emit('done', { tokens: this.contextTokens(), reason: this._pendingDone });
       this._pendingDone = null;
       return 'done';
@@ -97,6 +105,7 @@ export class GenerationEngine extends EventTarget {
       detail.tokens = this.contextTokens();
     }
 
+    this._history.push({ before, detail });
     this._emit('stage', detail);
 
     // 다음 위치로 이동
@@ -111,6 +120,33 @@ export class GenerationEngine extends EventTarget {
     }
 
     return stage;
+  }
+
+  get canPrev() {
+    return this._history.length > 0;
+  }
+
+  /** 한 단계 전으로. 확률과 뽑힌 단어도 그때 그대로 돌아간다. */
+  prev() {
+    if (!this.canPrev) return;
+    Object.assign(this, this._history.pop().before);
+    const last = this._history[this._history.length - 1];
+    if (!last) {
+      this.reset();
+      return;
+    }
+    // 화면은 단어 하나를 만드는 차례(라운드) 안에서 쌓이므로 그 차례의 이벤트만 다시 쏜다
+    const { round } = last.detail;
+    const replays = this._history.filter((h) => h.detail?.round === round).map((h) => h.detail);
+    this._emit('reset', { scenario: this.scenario, tokens: replays[0].tokens, rewind: true });
+    replays.forEach((detail, i) => {
+      this._emit('stage', i === replays.length - 1 ? detail : { ...detail, replay: true });
+    });
+  }
+
+  _snapshot() {
+    const { round, stageIndex, dist, pickedIndex, done, _pendingDone } = this;
+    return { generated: [...this.generated], round, stageIndex, dist, pickedIndex, done, _pendingDone };
   }
 
   _emit(type, detail) {

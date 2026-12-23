@@ -37,6 +37,7 @@ const panels = Object.fromEntries(KEYS.map((k) => [k, {
 const scenarioSelect = $('#scenario-select');
 const btnPlay = $('#btn-play');
 const btnStep = $('#btn-step');
+const btnPrev = $('#btn-prev');
 const btnReset = $('#btn-reset');
 const speedSelect = $('#speed-select');
 const tipsToggle = $('#tips-toggle');
@@ -110,12 +111,14 @@ player.addEventListener('reset', (e) => {
   KEYS.forEach((k, i) => { panels[k].title.textContent = scenario.panels[i]; });
   render(0);
   showTip('left', READY_TIP);
+  btnPrev.disabled = true;
 });
 
 player.addEventListener('step', (e) => {
   const { index, step } = e.detail;
   render(index);
   showTip(step.panel, step);
+  btnPrev.disabled = false;
   if (playing && !player.done) {
     clearTimeout(timer);
     timer = setTimeout(() => player.next(), step.duration / getSpeed());
@@ -141,6 +144,11 @@ btnStep.addEventListener('click', () => {
   stopAuto();
   if (player.done) player.reset();
   player.next();
+});
+
+btnPrev.addEventListener('click', () => {
+  stopAuto();
+  player.prev();
 });
 
 btnReset.addEventListener('click', () => {

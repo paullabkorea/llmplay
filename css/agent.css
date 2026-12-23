@@ -358,7 +358,7 @@
 }
 
 .ag-skill-tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--accent-deep);
@@ -619,7 +619,7 @@
 }
 
 .ag-tree-head {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--accent-deep);
@@ -670,15 +670,6 @@
   font-weight: 600;
   color: var(--accent);
   margin-left: 4px;
-}
-
-.ag-keys {
-  margin-left: auto;
-  align-self: flex-end;
-  padding-bottom: 9px;
-  font-size: 0.8rem;
-  color: var(--text-soft);
-  white-space: nowrap;
 }
 
 .ag-disclaimer {
@@ -872,7 +863,7 @@
   border-radius: 8px;
   background: #0f172a;           /* slate-900 — 터미널처럼 */
   color: #e2e8f0;                /* slate-200 */
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 0.8rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1026,7 +1017,7 @@
 
 .ag-bundle-tokens {
   flex-shrink: 0;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1332,7 +1323,7 @@
 }
 
 .ag-nine-tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 0.86rem;
   font-weight: 700;
   color: var(--accent-deep);
@@ -1490,8 +1481,7 @@
     white-space: nowrap;
   }
 
-  .ag-controls .control-toggle,
-  .ag-controls .ag-keys {
+  .ag-controls .control-toggle {
     display: none;
   }
 

@@ -16,10 +16,13 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/repeat.css" />
+  <link rel="stylesheet" href="css/classroom.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="주 메뉴">
@@ -57,7 +60,7 @@
 
   <main>
     <!-- ───────────────── 시뮬레이터 ───────────────── -->
-    <section class="sim" id="simulator" aria-label="LLM 시뮬레이터">
+    <section class="sim" aria-label="LLM 시뮬레이터" id="simulator" data-toc="시뮬레이션">
 
       <div class="sim-stage">
         <!-- 1) 입력 문장 패널 -->
@@ -119,6 +122,7 @@
           <div class="btn-group">
             <button id="btn-play" class="btn btn-primary">자동 재생</button>
             <button id="btn-step" class="btn">한 단계씩</button>
+            <button id="btn-prev" class="btn" type="button" disabled>이전으로</button>
             <button id="btn-reset" class="btn">처음부터</button>
           </div>
         </div>
@@ -159,7 +163,7 @@
     </section>
 
     <!-- ───────────────── 같은 질문을 스무 번 하면 ───────────────── -->
-    <section class="rep" aria-label="같은 문장을 스무 번 이어 쓰기">
+    <section class="rep" aria-label="같은 문장을 스무 번 이어 쓰기" id="repeat" data-toc="같은 질문 스무 번">
       <h2 class="learn-title">같은 질문을 스무 번 하면?</h2>
       <p class="learn-sub">위에서 고른 문장을 처음부터 끝까지 스무 번 이어 써요. 답이 몇 가지로 갈리는지 세어 보세요</p>
 
@@ -167,7 +171,7 @@
         <p class="rep-cond" id="rep-cond"></p>
         <div class="rep-actions">
           <div class="rep-temps" id="rep-temps" role="group" aria-label="온도 빠르게 고르기"></div>
-          <button id="rep-run" class="btn btn-primary" type="button">스무 번 뽑아 보기</button>
+          <button id="rep-run" class="btn btn-primary" type="button" data-key-step>스무 번 뽑아 보기</button>
         </div>
         <div class="rep-list" id="rep-list">
           <p class="prob-placeholder">단추를 누르면 스무 번 이어 쓴 답을 같은 것끼리 모아 보여 줘요</p>
@@ -182,7 +186,7 @@
     </section>
 
     <!-- ───────────────── 핵심 개념 ───────────────── -->
-    <section class="learn" aria-label="핵심 개념">
+    <section class="learn" aria-label="핵심 개념" id="concepts" data-toc="핵심 개념">
       <h2 class="learn-title">핵심 개념</h2>
       <p class="learn-sub">시뮬레이션에서 방금 본 것들, 궁금한 개념을 눌러 보세요</p>
 

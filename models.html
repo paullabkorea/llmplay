@@ -16,10 +16,13 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/models.css" />
+  <link rel="stylesheet" href="css/classroom.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="주 메뉴">
@@ -61,7 +64,7 @@
 
   <main>
     <!-- ───────── 데모 1: 다이얼(파라미터) 수 ───────── -->
-    <section class="sim size-sim" aria-label="모델 크기와 다이얼 수 비교">
+    <section class="sim size-sim" aria-label="모델 크기와 다이얼 수 비교" id="size" data-toc="모델의 크기">
       <div class="demo-head">
         <h2 class="demo-title">데모 1 · 모델의 크기는 다이얼(파라미터) 수</h2>
         <p class="demo-sub">
@@ -102,7 +105,7 @@
     </section>
 
     <!-- ───────── 데모 2: 가격 비교 ───────── -->
-    <section class="sim price-sim" aria-label="모델별 가격 비교">
+    <section class="sim price-sim" aria-label="모델별 가격 비교" id="price" data-toc="가격">
       <div class="demo-head">
         <h2 class="demo-title">데모 2 · 같은 100만 토큰, 가격은 최대 <span data-fill="priceRatio">80배</span></h2>
         <p class="demo-sub">
@@ -134,7 +137,7 @@
     </section>
 
     <!-- ───────── 데모 3: 성능과 속도 ───────── -->
-    <section class="sim perf-sim" aria-label="모델별 성능과 속도 비교">
+    <section class="sim perf-sim" aria-label="모델별 성능과 속도 비교" id="speed" data-toc="성능과 속도">
       <div class="demo-head">
         <h2 class="demo-title">데모 3 · 성능과 속도는 얼마나 다를까?</h2>
         <p class="demo-sub">
@@ -173,7 +176,7 @@
     </section>
 
     <!-- ───────── 데모 4: 같은 모델도 노력에 따라 달라진다 ───────── -->
-    <section class="sim effort-sim" aria-label="노력 단계별 점수와 토큰 비교">
+    <section class="sim effort-sim" aria-label="노력 단계별 점수와 토큰 비교" id="effort" data-toc="노력 단계">
       <div class="demo-head">
         <h2 class="demo-title">데모 4 · 같은 모델도 '노력'에 따라 달라져요</h2>
         <p class="demo-sub">
@@ -210,7 +213,7 @@
     </section>
 
     <!-- ───────── 데모 5: 작업에 맞는 모델 고르기 ───────── -->
-    <section class="sim pick-sim" aria-label="작업에 맞는 모델 고르기">
+    <section class="sim pick-sim" aria-label="작업에 맞는 모델 고르기" id="pick" data-toc="모델 고르기">
       <div class="demo-head">
         <h2 class="demo-title">데모 5 · 작업에 맞는 모델 고르기</h2>
         <p class="demo-sub">
@@ -230,7 +233,7 @@
     </section>
 
     <!-- ───────── 핵심 개념 ───────── -->
-    <section class="learn" aria-label="핵심 개념">
+    <section class="learn" aria-label="핵심 개념" id="concepts" data-toc="핵심 개념">
       <h2 class="learn-title">핵심 개념</h2>
       <p class="learn-sub">비교에서 방금 본 것들, 궁금한 개념을 눌러 보세요</p>
 
@@ -333,7 +336,7 @@
     </section>
 
     <!-- ───────── 직접 찾아보기 ───────── -->
-    <section class="sources explore" aria-label="직접 찾아보기">
+    <section class="sources explore" aria-label="직접 찾아보기" id="explore" data-toc="직접 찾아보기" data-big="no">
       <h2 class="sources-title">직접 찾아보기: 다른 회사 모델과도 비교해 보세요</h2>
       <p>
         이 페이지는 한 회사(Anthropic)의 모델만 비교했어요.
@@ -345,7 +348,7 @@
     </section>
 
     <!-- ───────── 자료 출처 ───────── -->
-    <section class="sources" aria-label="자료 출처">
+    <section class="sources" aria-label="자료 출처" id="sources" data-toc="자료 출처" data-big="no">
       <h2 class="sources-title">자료 출처와 기준일</h2>
       <ul>
         <li>

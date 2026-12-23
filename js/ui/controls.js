@@ -2,8 +2,8 @@
 // 실제 동작은 콜백으로 app.js에 맡기고, 여기서는 DOM 연결만 한다.
 
 export function initControls(elements, callbacks) {
-  const { scenarioSelect, btnPlay, btnStep, btnReset, speedSelect, tempSlider, tempValue } = elements;
-  const { scenarios, onScenarioChange, onPlayToggle, onStep, onReset, onTempChange } = callbacks;
+  const { scenarioSelect, btnPlay, btnStep, btnPrev, btnReset, speedSelect, tempSlider, tempValue } = elements;
+  const { scenarios, onScenarioChange, onPlayToggle, onStep, onPrev, onReset, onTempChange } = callbacks;
 
   // 시나리오 목록 채우기
   scenarios.forEach((s, i) => {
@@ -19,6 +19,7 @@ export function initControls(elements, callbacks) {
 
   btnPlay.addEventListener('click', onPlayToggle);
   btnStep.addEventListener('click', onStep);
+  btnPrev.addEventListener('click', onPrev);
   btnReset.addEventListener('click', onReset);
 
   tempSlider.addEventListener('input', () => {
@@ -33,6 +34,11 @@ export function initControls(elements, callbacks) {
 
     /** 현재 온도 */
     getTemperature: () => parseFloat(tempSlider.value),
+
+    /** '이전으로'를 누를 수 있는지 */
+    setCanPrev(can) {
+      btnPrev.disabled = !can;
+    },
 
     /** 재생 버튼 표시 갱신 */
     setPlaying(playing) {

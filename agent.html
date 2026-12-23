@@ -14,10 +14,13 @@
   <meta property="og:image" content="https://llmplay.weniv.co.kr/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/agent.css" />
+  <link rel="stylesheet" href="css/classroom.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="주 메뉴">
@@ -59,7 +62,7 @@
 
   <main>
     <!-- ───────────────── 시뮬레이터 ───────────────── -->
-    <section class="sim" id="simulator" aria-label="에이전트 시뮬레이터">
+    <section class="sim" aria-label="에이전트 시뮬레이터" id="simulator" data-toc="시뮬레이션">
 
       <div class="sim-stage ag-stage">
         <!-- 1) 왼쪽 패널 -->
@@ -141,7 +144,6 @@
           </label>
         </div>
 
-        <p class="ag-keys" aria-hidden="true">키보드 → 다음, ← 이전</p>
       </div>
 
       <p class="ag-disclaimer">
@@ -152,7 +154,7 @@
     </section>
 
     <!-- ───────────────── 데모 안내 ───────────────── -->
-    <section class="ag-demos" aria-label="세 가지 데모">
+    <section class="ag-demos" aria-label="세 가지 데모" id="demos" data-toc="세 가지 데모" data-big="no">
       <h2 class="learn-title">세 가지 데모</h2>
       <p class="learn-sub">순서대로 보면 좋아요. 카드를 누르면 그 데모로 바뀌어요.</p>
       <div class="ag-demo-grid">
@@ -175,7 +177,7 @@
     </section>
 
     <!-- ───────────────── Agent 안에서 벌어지는 일 ───────────────── -->
-    <section class="ag-section ag-loop-sec" aria-label="Agent 안에서 벌어지는 일">
+    <section class="ag-section ag-loop-sec" aria-label="Agent 안에서 벌어지는 일" id="loop" data-toc="Agent 안에서">
       <h2 class="learn-title">Agent 안에서는 무슨 일이 벌어질까요?</h2>
       <p class="learn-sub">
         다음 단어를 고르는 기계가 어떻게 파일을 옮길까요? 데모 1의 "모아줘"를 안에서 한 바퀴씩 돌려 보세요
@@ -190,7 +192,7 @@
             </div>
             <div class="ag-loop-ctrl">
               <div class="btn-group">
-                <button id="loop-next" class="btn btn-primary" type="button">한 바퀴 돌리기</button>
+                <button id="loop-next" class="btn btn-primary" type="button" data-key-step>한 바퀴 돌리기</button>
                 <button id="loop-reset" class="btn" type="button">처음부터</button>
               </div>
               <span class="ag-progress" id="loop-progress" aria-live="polite"></span>
@@ -228,7 +230,7 @@
     </section>
 
     <!-- ───────────────── 실제 파일 ───────────────── -->
-    <section class="ag-section" aria-label="실제 파일 열어 보기">
+    <section class="ag-section" aria-label="실제 파일 열어 보기" id="files" data-toc="실제 파일">
       <h2 class="learn-title">실제 파일을 열어 보세요</h2>
       <p class="learn-sub">데모에 나온 여섯 가지 결과물이에요. 화면 사진이 아니라 위니브가 실제로 만든 파일 그대로예요</p>
       <div class="ag-dl-grid" id="file-grid"></div>
@@ -239,7 +241,7 @@
     </section>
 
     <!-- ───────────────── AI의 시대 → Agent의 시대 ───────────────── -->
-    <section class="ag-section" aria-label="AI의 시대에서 Agent의 시대로">
+    <section class="ag-section" aria-label="AI의 시대에서 Agent의 시대로" id="change" data-toc="무엇이 달라졌나">
       <h2 class="learn-title">무엇이 달라졌나요?</h2>
       <p class="learn-sub">AI는 답을 줬고, Agent는 일을 해요. 내가 하던 일이 어디로 갔는지 보세요</p>
       <div class="ag-era">
@@ -273,7 +275,7 @@
     </section>
 
     <!-- ───────────────── 그때와 지금 ───────────────── -->
-    <section class="ag-section" aria-label="그때와 지금">
+    <section class="ag-section" aria-label="그때와 지금" id="history" data-toc="그때와 지금">
       <h2 class="learn-title">그때와 지금</h2>
       <p class="learn-sub">같은 결과물을 만드는 데 걸리던 시간이 이만큼 달라졌어요</p>
       <div class="ag-tn" id="then-now"></div>
@@ -309,7 +311,7 @@
     </section>
 
     <!-- ───────────────── Skill이 뭔가요 ───────────────── -->
-    <section class="ag-section" aria-label="Skill이란">
+    <section class="ag-section" aria-label="Skill이란" id="skill" data-toc="Skill이란">
       <h2 class="learn-title">그런데 Skill이 뭔가요?</h2>
       <p class="learn-sub">Agent가 우리 방식대로 일하려면 규칙을 알아야 해요. 그 규칙이 적힌 폴더 하나예요</p>
 
@@ -353,7 +355,7 @@
     </section>
 
     <!-- ───────────────── 핵심 개념 ───────────────── -->
-    <section class="learn" aria-label="핵심 개념">
+    <section class="learn" aria-label="핵심 개념" id="concepts" data-toc="핵심 개념">
       <h2 class="learn-title">핵심 개념</h2>
       <p class="learn-sub">시뮬레이션에서 방금 본 것들, 궁금한 개념을 눌러 보세요</p>
 

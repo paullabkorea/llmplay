@@ -163,7 +163,7 @@
 }
 
 .zoom-formula {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 1.15rem;
   background: var(--panel);
   border: 1px solid var(--accent-border);

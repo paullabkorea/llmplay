@@ -85,10 +85,9 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--text-soft);
+  color: var(--text-dim);
   border-top: 1px solid var(--track);
   padding-top: 12px;
   margin-top: 4px;
@@ -101,7 +100,7 @@
 }
 
 .conf-value {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 1.05rem;
   color: var(--accent);
   margin-left: 4px;

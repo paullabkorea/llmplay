@@ -191,12 +191,7 @@ btnReset.addEventListener('click', () => {
   player.reset();
 });
 
-// 키보드: → 다음 단계, ← 이전 단계 (글을 입력하거나 목록을 고르는 중이면 건드리지 않음)
-document.addEventListener('keydown', (e) => {
-  if (e.target.closest('input, select, textarea')) return;
-  if (e.key === 'ArrowRight') { e.preventDefault(); btnStep.click(); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); btnPrev.click(); }
-});
+// 키보드(→ 다음, ← 이전)는 모든 페이지 공용이라 ui/classroom.js가 맡는다
 
 // 데모 카드에서 바로 고르기 (아래 '세 가지 데모' 버튼)
 document.querySelectorAll('[data-demo]').forEach((btn) => {

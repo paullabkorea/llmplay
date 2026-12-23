@@ -1,0 +1,454 @@
+/* classroom.css — 수업용 공용 화면: 크게 보기, 학생 QR, 이 페이지 차례, 메뉴 도구
+   (동작은 js/ui/classroom.js) */
+
+/* ── 메뉴: 이전·다음 페이지 화살표, 차례, 도구 단추 ── */
+.nav-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--text-dim);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.nav-step:hover {
+  background: var(--track);
+  color: var(--text);
+}
+
+.nav-step[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.nav-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.nav-group .nav-pages {
+  margin-left: 0;
+}
+
+.nav-toc .nav-more-menu {
+  right: auto;
+  left: 0;
+}
+
+.nav-tool {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-tool:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.nav-tool-main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.nav-tool-main:hover {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+
+.nav-tool:focus-visible,
+.nav-step:focus-visible,
+.nav-more summary:focus-visible,
+.btn:focus-visible,
+.big-chip:focus-visible,
+.concept-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 위니브 서비스 링크를 페이지 메뉴 안으로 옮긴 것 (좁은 화면) */
+.nav-more-menu .nav-only-narrow {
+  display: none;
+}
+
+main > section[id] {
+  scroll-margin-top: 78px;
+}
+
+/* ── 크게 보기 ── */
+body.big {
+  overflow: hidden;
+}
+
+body.big .site-nav,
+body.big .site-header,
+body.big .page-pager,
+body.big main > *:not(.big-on) {
+  display: none;
+}
+
+body.big main {
+  position: fixed;
+  inset: 56px 0 0;
+  max-width: none;
+  padding: 12px 20px;
+  overflow: auto;
+  display: grid;
+  align-content: safe center;
+}
+
+/* flow-root: 무대 위 자막 자리(여백)까지 높이로 재야 배율이 맞는다 */
+body.big main > .big-on {
+  display: flow-root;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+}
+
+body.big .ag-panel {
+  height: 480px;
+}
+
+/* 단계 설명은 말풍선 대신 무대 위 한 줄 자막으로 (좁은 패널 폭에 갇혀 여러 줄이 되지 않게) */
+body.big .sim-stage {
+  position: relative;
+  margin-top: 92px;
+}
+
+body.big .sim-stage > .panel {
+  position: static;
+}
+
+body.big .panel-tip {
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 12px);
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+body.big .panel-tip .tip-body {
+  flex: 1;
+  order: 0;
+  font-size: 1.05rem;
+}
+
+body.big .panel-tip::before,
+body.big .panel-tip::after {
+  display: none;
+}
+
+body.big .twin-stage,
+body.big .chat-stage {
+  margin-top: 4px;
+}
+
+body.big main:focus {
+  outline: none;
+}
+
+body.big .controls {
+  margin-top: 14px;
+  padding: 12px 20px;
+}
+
+body.big .controls .temp-note {
+  display: none;
+}
+
+/* 크게 키우면 실제 폭이 노트북만 해지므로 조작부를 한 줄에 들어가게 좁힌다 */
+body.big .controls {
+  gap: 14px;
+}
+
+body.big .controls .btn-group .btn {
+  padding: 0 13px;
+}
+
+body.big .controls:has(.control-temp) #scenario-select {
+  max-width: 230px;
+}
+
+body.big .controls .control-temp {
+  min-width: 170px;
+}
+
+.big-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 110;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.big-bar[hidden] {
+  display: none;
+}
+
+.big-page {
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.big-chips {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.big-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  justify-content: center;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-dim);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.big-chip:hover {
+  background: var(--track);
+  color: var(--text);
+}
+
+.big-chip .big-name {
+  display: none;
+}
+
+.big-chip.on {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.big-chip.on .big-name {
+  display: inline;
+}
+
+.big-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.big-right .btn {
+  height: 38px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.big-keys {
+  margin-right: 8px;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.big-next {
+  padding: 0 10px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.big-next:hover {
+  text-decoration: underline;
+}
+
+/* 구역이 셋·넷뿐이고 자리가 넉넉하면 이름을 모두 보여 준다 */
+@media (min-width: 1500px) {
+  .big-chips:not(:has(:nth-child(5))) .big-name {
+    display: inline;
+  }
+}
+
+@media (max-width: 1500px) {
+  .big-keys {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .big-page,
+  .big-next {
+    display: none;
+  }
+}
+
+/* ── 학생 QR ── */
+.qr-dialog {
+  margin: auto;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 32px 40px;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  color: var(--text);
+}
+
+.qr-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.qr-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.qr-img {
+  display: block;
+  width: min(54vh, 72vw);
+  height: auto;
+  margin: 24px auto;
+}
+
+.qr-address {
+  font-size: clamp(1.2rem, 2.6vw, 2.1rem);
+  font-weight: 700;
+}
+
+.qr-row {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ── 지금 설명하는 패널을 테두리로 알려 준다 ── */
+.sim-stage > .panel {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sim-stage > .panel:has(> .panel-tip:not([hidden])) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+}
+
+/* ── 노트북 폭: 조작부가 두 줄로 접혀 화면을 가리지 않게 ── */
+@media (min-width: 1025px) and (max-width: 1500px) {
+  .sim .controls {
+    gap: 14px;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .sim .controls .btn-group .btn {
+    padding: 0 13px;
+  }
+  .sim .controls:has(.control-temp) #scenario-select {
+    max-width: 230px;
+  }
+  .sim .controls .control-temp {
+    min-width: 170px;
+  }
+}
+
+.controls .btn {
+  white-space: nowrap;
+}
+
+/* ── 낮은 화면: 가운데 말풍선이 뜨면 부제를 잠깐 감춰 글이 겹쳐 보이지 않게 ── */
+@media (min-width: 1025px) and (max-height: 860px) {
+  body:has(.sim-stage) .site-header .subtitle {
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  body:has(.sim-stage > :nth-child(3) > .panel-tip:not([hidden])) .site-header .subtitle {
+    visibility: hidden;
+  }
+}
+
+/* ── 좁은 화면: 큰 화면용 도구는 접고, 위니브 서비스는 페이지 메뉴 안으로 ── */
+@media (max-width: 1024px) {
+  .nav-step,
+  .site-nav .nav-tool {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-services {
+    display: none;
+  }
+  .nav-more-menu .nav-only-narrow {
+    display: flex;
+  }
+  .nav-toc .nav-more-menu {
+    left: auto;
+    right: 0;
+  }
+  .nav-pages .nav-more-menu {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+  }
+  .site-nav-inner {
+    gap: 8px;
+  }
+  .nav-more summary {
+    padding: 7px 12px;
+  }
+  main > section[id] {
+    scroll-margin-top: 66px;
+  }
+
+  /* 단계 이름을 위에 두고 설명은 패널 폭을 다 쓴다 */
+  .panel-tip {
+    flex-wrap: wrap;
+  }
+  .panel-tip .tip-close {
+    margin-left: auto;
+  }
+  .panel-tip .tip-body {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  /* 재생 단추 네 개가 한 줄에 들어가게 */
+  .controls .btn-group .btn {
+    padding: 0 4px;
+    font-size: 0.86rem;
+  }
+  .controls .btn-group #btn-send {
+    flex: 1.8;
+  }
+  .controls .controls-toggle {
+    font-size: 0.86rem;
+    padding: 0 10px;
+  }
+}
+
+@media print {
+  .big-bar,
+  .nav-tool,
+  .nav-step {
+    display: none;
+  }
+}

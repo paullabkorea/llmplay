@@ -35,6 +35,7 @@ initTwinSim(
     },
     btnPlay: $('#btn-play'),
     btnStep: $('#btn-step'),
+    btnPrev: $('#btn-prev'),
     btnReset: $('#btn-reset'),
     speedSelect: $('#speed-select'),
     stageLabel: $('#stage-label'),

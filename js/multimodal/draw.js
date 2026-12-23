@@ -1,6 +1,7 @@
 // multimodal/draw.js — 캔버스 그림 도우미 (집 그림, 격자, 모자이크, 파형, 표 캡처).
 // 모두 넘겨받은 ctx 위에만 그리므로 화면 상태를 갖지 않는다.
 
+import { CANVAS_FONT } from '../utils.js';
 import { patchFeatures } from './model.js';
 
 /** 원본 집 그림. 초록 지붕, 파란 문, 창문 2개, OPEN 표지판, 오른쪽 위 해. */
@@ -32,7 +33,7 @@ export function drawHouse(ctx, size, variant = HOUSE_ORIGINAL) {
   if (v.windows >= 2) { ctx.fillRect(108, 203, 35, 40); ctx.fillRect(242, 203, 35, 40); }
   if (v.windows >= 3) { ctx.fillRect(108, 262, 35, 40); }
   ctx.fillStyle = '#ffffff'; ctx.fillRect(152, 190, 80, 25);
-  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#0f172a'; ctx.font = `bold 18px ${CANVAS_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillText(v.sign, 192, 209);
   ctx.restore();
 }
@@ -106,7 +107,7 @@ export function drawWave(ctx, width, height, samples, { chunks = [], labels = []
   ctx.stroke();
 
   // 음절 글자
-  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#0f172a'; ctx.font = `bold 15px ${CANVAS_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   labels.forEach((label, i) => {
     const x = (i + 0.5) / labels.length * width;
     ctx.fillText(label, x, 6);
@@ -121,7 +122,7 @@ export function drawTable(ctx, size) {
   const s = size / 300;
   ctx.save(); ctx.scale(s, s);
   const left = 34; const top = 58; const rowH = 46; const colW = [96, 136];
-  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
   TABLE_ROWS.forEach((row, r) => {
     let x = left;
     row.forEach((cell, c) => {
@@ -129,13 +130,13 @@ export function drawTable(ctx, size) {
       ctx.fillRect(x, top + r * rowH, colW[c], rowH);
       ctx.strokeRect(x + 0.5, top + r * rowH + 0.5, colW[c], rowH);
       ctx.fillStyle = '#0f172a';
-      ctx.font = `${r === 0 ? 'bold ' : ''}15px sans-serif`;
+      ctx.font = `${r === 0 ? 'bold ' : ''}15px ${CANVAS_FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(cell, x + colW[c] / 2, top + r * rowH + rowH / 2);
       x += colW[c];
     });
   });
-  ctx.fillStyle = '#64748b'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#64748b'; ctx.font = `12px ${CANVAS_FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   ctx.fillText('screenshot.png', left, 30);
   ctx.restore();
 }

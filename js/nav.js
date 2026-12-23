@@ -1,6 +1,7 @@
 // nav.js — 상단 내비게이션 공통 동작 (모든 페이지에서 로드).
 // 페이지 탭을 한 줄로 나열하지 않고,
-// 1) 페이지 탭 전체를 '현재 페이지 이름 ▾' 드롭다운 하나로 접는다.
+// 1) 페이지 탭 전체를 '현재 페이지 이름 ▾' 드롭다운 하나로 접고, 양옆에 이전·다음 화살표를 둔다.
+//    수업용 도구(이 페이지 차례, 학생 QR, 크게 보기)는 ui/classroom.js가 만든다.
 // 2) 드롭다운(페이지 메뉴, '위니브 서비스')을 바깥 클릭이나 Esc 키로 닫는다.
 // HTML의 .nav-links는 그대로 두어 자바스크립트가 꺼진 환경에서도 탭이 보이게 한다.
 
@@ -19,7 +20,22 @@ const PAGE_INTROS = {
   'usage.html': '세계는 AI를 얼마나 쓸까',
 };
 
+import { initClassroom } from './ui/classroom.js';
+
 const links = document.querySelector('.nav-links');
+
+// 페이지 순서 (이전·다음 화살표, 본문 끝의 이동 줄, 크게 보기의 '다음'이 함께 쓴다)
+const pages = links ? [...links.querySelectorAll('a')].map((a) => ({
+  href: a.getAttribute('href'),
+  name: a.textContent.trim(),
+  active: a.classList.contains('active'),
+})) : [];
+const here = pages.findIndex((p) => p.active);
+const prevPage = here > 0 ? pages[here - 1] : null;
+const nextPage = here >= 0 ? pages[here + 1] ?? null : null;
+
+const services = document.querySelector('.nav-more');
+services?.classList.add('nav-services');
 
 if (links) {
   const menu = document.createElement('details');
@@ -41,7 +57,41 @@ if (links) {
       a.appendChild(span);
     }
   }
-  links.replaceWith(menu);
+  // 휴대폰에서는 '위니브 서비스' 단추 대신 이 메뉴 끝에 두 링크를 붙인다
+  services?.querySelectorAll('.nav-more-menu a').forEach((a) => {
+    const copy = a.cloneNode(true);
+    copy.classList.add('nav-only-narrow');
+    box.appendChild(copy);
+  });
+
+  // 이전·다음 페이지는 메뉴를 열지 않고 화살표 한 번으로
+  const arrow = (page, mark, label) => {
+    const a = document.createElement('a');
+    a.className = 'nav-step';
+    a.textContent = mark;
+    if (page) {
+      a.href = page.href;
+      a.title = page.name;
+      a.setAttribute('aria-label', `${label}: ${page.name}`);
+    } else {
+      a.setAttribute('aria-hidden', 'true');
+    }
+    return a;
+  };
+  const group = document.createElement('div');
+  group.className = 'nav-group';
+  group.append(arrow(prevPage, '‹', '이전 페이지'), menu, arrow(nextPage, '›', '다음 페이지'));
+  links.replaceWith(group);
+
+  const { toc, tools } = initClassroom({
+    pageName: here >= 0 ? pages[here].name : document.title,
+    next: nextPage,
+    prev: prevPage,
+  });
+  const inner = group.parentElement;
+  if (toc) group.after(toc);
+  if (services) services.before(...tools);
+  else inner.append(...tools);
 }
 
 const dropdowns = document.querySelectorAll('.nav-more');
@@ -60,14 +110,8 @@ document.addEventListener('keydown', (e) => {
 // 강의 중에 메뉴를 열어 고르지 않고, 페이지 끝에서 바로 다음 페이지로 넘어가게 한다.
 // 순서는 위 메뉴의 순서와 같다. 새 단추는 눈에 띄게 하되 주소는 건드리지 않는다.
 {
-  const items = [...document.querySelectorAll('.nav-pages .nav-more-menu a')].map((a) => ({
-    href: a.getAttribute('href'),
-    name: a.firstChild ? a.firstChild.textContent.trim() : a.textContent.trim(),
-    active: a.classList.contains('active'),
-  }));
-  const at = items.findIndex((x) => x.active);
   const main = document.querySelector('main');
-  if (main && at >= 0 && !document.querySelector('.page-pager')) {
+  if (main && here >= 0 && !document.querySelector('.page-pager')) {
     const pager = document.createElement('nav');
     pager.className = 'page-pager';
     pager.setAttribute('aria-label', '이전·다음 페이지');
@@ -82,11 +126,9 @@ document.addEventListener('keydown', (e) => {
       a.append(small, strong);
       return a;
     };
-    const prev = items[at - 1];
-    const next = items[at + 1];
-    if (prev) pager.appendChild(make(prev, 'prev'));
+    if (prevPage) pager.appendChild(make(prevPage, 'prev'));
     else pager.appendChild(document.createElement('span'));
-    if (next) pager.appendChild(make(next, 'next'));
+    if (nextPage) pager.appendChild(make(nextPage, 'next'));
     main.appendChild(pager);
   }
 }
@@ -114,18 +156,16 @@ document.addEventListener('keydown', (e) => {
   });
 }
 
-// ── 키보드 → : '한 단계씩'(대화의 비밀은 '다음 메시지 보내기')을 누른 것과 같다 ──
-// 발표용 리모컨·키보드로 마우스 없이 넘길 수 있다. 에이전트 페이지는 자체 키 처리가 있어 제외.
+// ── 고른 재생 속도를 기억해 다른 페이지에서도 같은 속도로 시작한다 ──
 {
-  const stepBtn = document.querySelector('#btn-step, #btn-send');
-  if (stepBtn && !document.querySelector('.ag-controls')) {
-    stepBtn.title = '키보드 → 로도 누를 수 있어요';
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.target.closest('input, select, textarea, [contenteditable]')) return;
-      if (stepBtn.disabled) return;
-      e.preventDefault();
-      stepBtn.click();
+  const speed = document.querySelector('#speed-select');
+  const KEY = 'llmplay-speed';
+  if (speed) {
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch { /* 저장소를 막아 둔 브라우저 */ }
+    if (saved && [...speed.options].some((o) => o.value === saved)) speed.value = saved;
+    speed.addEventListener('change', () => {
+      try { localStorage.setItem(KEY, speed.value); } catch { /* 기억하지 않아도 재생은 된다 */ }
     });
   }
 }

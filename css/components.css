@@ -97,11 +97,10 @@
 }
 
 .panel-title {
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-soft);
+  letter-spacing: -0.01em;
+  color: var(--text-dim);
   margin-bottom: 18px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--track);
@@ -160,7 +159,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 0.82rem;
   color: var(--text-dim);
 }
@@ -203,7 +202,7 @@
 
 .calc-counter {
   text-align: center;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 1rem;
   font-weight: 600;
   color: var(--accent);
@@ -268,7 +267,7 @@
 }
 
 .prob-row .prob-pct {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-dim);
@@ -303,7 +302,7 @@
 
 .control-group > label,
 .control-group .control-label {
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-dim);
 }

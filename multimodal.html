@@ -14,10 +14,13 @@
   <meta property="og:image" content="https://llmplay.weniv.co.kr/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/multimodal.css" />
+  <link rel="stylesheet" href="css/classroom.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="주 메뉴">
@@ -59,7 +62,7 @@
 
   <main>
     <!-- ───────────────── 시뮬레이터 ───────────────── -->
-    <section class="sim" id="simulator" aria-label="멀티모달 시뮬레이터">
+    <section class="sim" aria-label="멀티모달 시뮬레이터" id="simulator" data-toc="시뮬레이션">
 
       <div class="sim-stage mm-stage">
         <!-- 1) 왼쪽 패널 -->
@@ -114,6 +117,7 @@
           <div class="btn-group">
             <button id="btn-play" class="btn btn-primary" type="button">자동 재생</button>
             <button id="btn-step" class="btn" type="button">한 단계씩</button>
+            <button id="btn-prev" class="btn" type="button" disabled>이전으로</button>
             <button id="btn-reset" class="btn" type="button">처음부터</button>
           </div>
         </div>
@@ -148,7 +152,7 @@
     </section>
 
     <!-- ───────────────── 데모 안내 ───────────────── -->
-    <section class="mm-demos" aria-label="네 가지 데모">
+    <section class="mm-demos" aria-label="네 가지 데모" id="demos" data-toc="네 가지 데모" data-big="no">
       <h2 class="learn-title">네 가지 데모</h2>
       <p class="learn-sub">순서대로 보면 좋아요. 카드를 누르면 그 데모로 바뀌어요.</p>
       <div class="mm-demo-grid">
@@ -176,7 +180,7 @@
     </section>
 
     <!-- ───────────────── 그래서 어떻게 할까요? ───────────────── -->
-    <section class="mm-takeaway" aria-label="정리">
+    <section class="mm-takeaway" aria-label="정리" id="takeaway" data-toc="그래서 어떻게 할까">
       <h2 class="learn-title">그래서 어떻게 할까요?</h2>
       <p class="learn-sub">데모에서 본 것을 실제로 AI를 쓸 때 어떻게 적용할지 정리했어요</p>
       <div class="mm-takeaway-grid">
@@ -214,7 +218,7 @@
     </section>
 
     <!-- ───────────────── 핵심 개념 ───────────────── -->
-    <section class="learn" aria-label="핵심 개념">
+    <section class="learn" aria-label="핵심 개념" id="concepts" data-toc="핵심 개념">
       <h2 class="learn-title">핵심 개념</h2>
       <p class="learn-sub">시뮬레이션에서 방금 본 것들, 궁금한 개념을 눌러 보세요</p>
 

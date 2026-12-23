@@ -31,7 +31,7 @@ const DEFAULT_STAGE_LABELS = {
 
 /**
  * @param refs    panels: { <key>: {answer, probList, conf}, ... },
- *                btnPlay, btnStep, btnReset, speedSelect, stageLabel, verdict, verdictText
+ *                btnPlay, btnStep, btnPrev, btnReset, speedSelect, stageLabel, verdict, verdictText
  * @param options scenarios: { <key>: 시나리오, ... } — refs.panels와 같은 키,
  *                honestTokens: Set — 노란색으로 강조할 정직한 후보,
  *                buildVerdict({ avg, states }): 평결 HTML 문자열을 돌려주는 함수,
@@ -46,6 +46,7 @@ export function initTwinSim(refs, options) {
   let phase = null;   // null(다음은 bars) | 'bars'(다음은 pick)
   let playing = false;
   let busy = false;   // 룰렛 연출 중 중복 진행 방지
+  let history = [];   // '이전으로'를 위해 단계마다 쌓아 두는 직전 상태
 
   const speed = () => parseFloat(refs.speedSelect.value) || 1;
 
@@ -56,6 +57,7 @@ export function initTwinSim(refs, options) {
       generated: [],
       confidences: [], // 뽑힌 단어의 확률 (답 끝 제외)
       dist: null,      // 1단계에서 계산해 둔 분포
+      pickedIndex: -1, // 방금 뽑힌 후보 (이전으로 돌아왔을 때 표시용)
       done: false,
     };
   }
@@ -94,6 +96,12 @@ export function initTwinSim(refs, options) {
     requestAnimationFrame(() => rows.forEach(({ bar, p }) => (bar.style.width = `${p * 100}%`)));
   }
 
+  function drawPlaceholder(key) {
+    refs.panels[key].probList.replaceChildren(
+      el('p', 'prob-placeholder', '후보 확률을 계산하면\n여기에 막대가 나타나요'),
+    );
+  }
+
   function setStage(name) {
     refs.stageLabel.textContent = stageLabels[name];
   }
@@ -101,6 +109,7 @@ export function initTwinSim(refs, options) {
   function setButtons() {
     refs.btnPlay.textContent = playing ? '멈추기' : '자동 재생';
     refs.btnStep.disabled = playing || busy;
+    refs.btnPrev.disabled = busy || history.length === 0;
   }
 
   // ── 2단계: 룰렛을 돌려 하나 뽑기 ───────────────────
@@ -110,6 +119,7 @@ export function initTwinSim(refs, options) {
     const rows = [...list.querySelectorAll('.prob-row')];
     const pickedIndex = sampleIndex(s.dist);
     const picked = s.dist[pickedIndex];
+    s.pickedIndex = pickedIndex;
 
     // 룰렛 연출: 하이라이트가 후보들 위를 빙글 돌다가 당첨 칸에 멈춘다
     const spins = Math.max(6, Math.round((ROULETTE_MS / speed()) / 110));
@@ -137,6 +147,7 @@ export function initTwinSim(refs, options) {
   // ── 한 단계 진행 ───────────────────────────────────
   async function next() {
     if (busy || finished()) return;
+    history.push(snapshot());
     busy = true;
     setButtons();
 
@@ -145,6 +156,7 @@ export function initTwinSim(refs, options) {
       for (const key of activeKeys()) {
         const s = states[key];
         s.dist = getDistribution(s.scenario, s.lastToken);
+        s.pickedIndex = -1;
         drawBars(key);
       }
       setStage('bars');
@@ -158,6 +170,38 @@ export function initTwinSim(refs, options) {
     }
 
     busy = false;
+    setButtons();
+  }
+
+  // ── 한 단계 전으로 ─────────────────────────────────
+  function snapshot() {
+    const copy = Object.fromEntries(keys.map((k) => {
+      const s = states[k];
+      return [k, { ...s, generated: [...s.generated], confidences: [...s.confidences] }];
+    }));
+    return { states: copy, phase };
+  }
+
+  function prev() {
+    stopAuto();
+    if (busy || !history.length) return;
+    const last = history.pop();
+    states = last.states;
+    phase = last.phase;
+    refs.verdict.hidden = true;
+    for (const key of keys) {
+      const s = states[key];
+      drawAnswer(key);
+      const conf = s.confidences[s.confidences.length - 1];
+      refs.panels[key].conf.textContent = conf === undefined ? '—' : formatPct(conf);
+      if (s.dist) {
+        drawBars(key);
+        refs.panels[key].probList.querySelectorAll('.prob-row')[s.pickedIndex]?.classList.add('winner');
+      } else {
+        drawPlaceholder(key);
+      }
+    }
+    setStage(phase === 'bars' ? 'bars' : history.length ? 'pick' : 'idle');
     setButtons();
   }
 
@@ -208,20 +252,20 @@ export function initTwinSim(refs, options) {
     stopAuto();
     states = Object.fromEntries(keys.map((k) => [k, makeState(scenarios[k])]));
     phase = null;
+    history = [];
     refs.verdict.hidden = true;
     setStage('idle');
     for (const key of keys) {
       drawAnswer(key);
       refs.panels[key].conf.textContent = '—';
-      refs.panels[key].probList.replaceChildren(
-        el('p', 'prob-placeholder', '후보 확률을 계산하면\n여기에 막대가 나타나요'),
-      );
+      drawPlaceholder(key);
     }
     setButtons();
   }
 
   refs.btnPlay.addEventListener('click', play);
   refs.btnStep.addEventListener('click', onStep);
+  refs.btnPrev.addEventListener('click', prev);
   refs.btnReset.addEventListener('click', reset);
 
   reset();

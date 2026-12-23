@@ -95,13 +95,15 @@ export function initProbView(engine, { probList }, getSpeed) {
   });
 
   engine.addEventListener('stage', (e) => {
-    const { stage, dist, pickedIndex } = e.detail;
+    const { stage, dist, pickedIndex, replay } = e.detail;
     if (stage === 'tokenize') {
       showPlaceholder('신경망 계산을 기다리는 중…');
     } else if (stage === 'probs') {
       renderBars(dist);
     } else if (stage === 'sample') {
-      spinRoulette(Math.min(pickedIndex, MAX_PROB_ROWS - 1));
+      const picked = Math.min(pickedIndex, MAX_PROB_ROWS - 1);
+      if (replay) rowEls[picked]?.classList.add('winner');
+      else spinRoulette(picked);
     }
   });
 }

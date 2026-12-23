@@ -53,7 +53,7 @@
 }
 
 .dg-digit {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -100,13 +100,13 @@
 }
 
 .dg-chip-text {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 1.1rem;
   font-weight: 700;
 }
 
 .dg-chip-id {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 0.68rem;
   color: var(--text-dim);
 }
@@ -165,7 +165,7 @@
 }
 
 .steps-q {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 1.15rem;
   font-weight: 700;
 }
@@ -203,7 +203,7 @@
 }
 
 .steps-eq {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;

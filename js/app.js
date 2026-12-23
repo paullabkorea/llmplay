@@ -45,6 +45,7 @@ const controls = initControls(
     scenarioSelect: $('#scenario-select'),
     btnPlay: $('#btn-play'),
     btnStep: $('#btn-step'),
+    btnPrev: $('#btn-prev'),
     btnReset: $('#btn-reset'),
     speedSelect: $('#speed-select'),
     tempSlider: $('#temp-slider'),
@@ -73,6 +74,11 @@ const controls = initControls(
       stopAuto();
       if (engine.done) engine.reset();
       engine.next();
+    },
+
+    onPrev() {
+      stopAuto();
+      engine.prev();
     },
 
     onReset() {
@@ -137,6 +143,10 @@ const repeat = initRepeatView(
 );
 tempSlider.addEventListener('input', repeat.onTemperatureChange);
 engine.addEventListener('reset', repeat.onScenarioReset);
+
+for (const type of ['reset', 'stage', 'done']) {
+  engine.addEventListener(type, () => controls.setCanPrev(engine.canPrev));
+}
 
 // ── 시작! ──────────────────────────────────────────────
 engine.setTemperature(controls.getTemperature());
