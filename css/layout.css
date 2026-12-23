@@ -312,6 +312,19 @@ main {
   .controls .temp-note {
     display: none;
   }
+  /* 머리말이 낮아진 만큼 말풍선도 낮게: 이름표를 윗줄에 두고 글을 폭 가득 쓴다.
+     좁은 오른쪽 패널에서 글이 여덟 줄로 늘어나 메뉴 밑으로 들어가던 것을 막는다 */
+  .panel-tip {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .panel-tip .tip-body {
+    flex: 1 1 100%;
+    order: 3;
+  }
+  .panel-tip .tip-close {
+    margin-left: auto;
+  }
 }
 
 /* ── 핵심 개념 영역 ── */
