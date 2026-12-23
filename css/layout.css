@@ -135,7 +135,7 @@
 }
 
 .nav-more-menu a span {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: var(--text-soft);
 }
@@ -233,6 +233,85 @@ main {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 20px 24px;
+  /* 시뮬레이터를 보는 동안 화면 아래에 붙어 있다. 노트북·프로젝터처럼 낮은 화면에서
+     재생 단추까지 스크롤해야 했던 것을 없앤다 (에이전트 페이지에서 쓰던 방식을 공용으로) */
+  position: sticky;
+  bottom: 12px;
+  z-index: 25;
+  box-shadow: var(--shadow-lg);
+}
+
+/* 모든 단추를 밀어 놓는 '설정' 단추는 좁은 화면에서만 */
+.controls-toggle {
+  display: none;
+}
+
+/* ── 다음·이전 페이지 이동 줄 (nav.js가 본문 맨 아래에 붙인다) ── */
+.page-pager {
+  margin-top: 64px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-pager a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 48%;
+  padding: 14px 22px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.page-pager a:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.page-pager small {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.page-pager strong {
+  font-size: 1.15rem;
+}
+
+.page-pager .pager-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* ── 낮은 화면(노트북·프로젝터 1366×768 등): 머리말을 줄여 시뮬레이터와 조작부가 한 화면에 ── */
+@media (min-width: 1025px) and (max-height: 860px) {
+  .site-header {
+    padding: 18px 16px 4px;
+  }
+  .site-header h1 {
+    font-size: 2.1rem;
+  }
+  .site-header .subtitle {
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+  .sim-stage {
+    margin-top: 98px;
+  }
+  .controls {
+    padding: 12px 20px;
+    gap: 18px;
+  }
+  .controls .temp-note {
+    display: none;
+  }
 }
 
 /* ── 핵심 개념 영역 ── */
@@ -322,10 +401,51 @@ main {
 
   .controls {
     margin-top: 14px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 10px 12px;
+    bottom: 8px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  /* 닫혀 있을 때는 재생 단추만 보인다 */
+  .controls .control-main {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .controls .control-main > .control-label,
+  .controls .control-main > label {
+    display: none;
+  }
+  .controls .controls-toggle {
+    display: block;
+    flex: 0 0 auto;
+    padding: 0 14px;
+  }
+  .controls .control-extra {
+    display: none;
+    flex: 1 1 100%;
+    order: 5;
+  }
+  .controls.controls-open .control-extra {
+    display: flex;
+  }
+  .controls.controls-open .control-main > .control-label {
+    display: block;
+  }
+  .controls-divider {
+    display: none;
+  }
+
+  .page-pager {
     flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-    padding: 16px;
+    margin-top: 40px;
+  }
+  .page-pager a {
+    max-width: none;
   }
 
   .learn {
@@ -349,5 +469,13 @@ main {
   .nav-more summary {
     font-size: 0.85rem;
     padding: 6px 9px;
+  }
+}
+
+/* 재생을 따라 굴릴 때 위쪽 내비게이션 밑에 맞춘다 */
+@media (max-width: 1024px) {
+  .sim-stage > .panel,
+  .twin > .panel {
+    scroll-margin-top: 70px;
   }
 }

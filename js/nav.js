@@ -55,3 +55,101 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') dropdowns.forEach((d) => (d.open = false));
 });
+
+// ── 다음·이전 페이지 이동 줄 (본문 맨 아래) ──
+// 강의 중에 메뉴를 열어 고르지 않고, 페이지 끝에서 바로 다음 페이지로 넘어가게 한다.
+// 순서는 위 메뉴의 순서와 같다. 새 단추는 눈에 띄게 하되 주소는 건드리지 않는다.
+{
+  const items = [...document.querySelectorAll('.nav-pages .nav-more-menu a')].map((a) => ({
+    href: a.getAttribute('href'),
+    name: a.firstChild ? a.firstChild.textContent.trim() : a.textContent.trim(),
+    active: a.classList.contains('active'),
+  }));
+  const at = items.findIndex((x) => x.active);
+  const main = document.querySelector('main');
+  if (main && at >= 0 && !document.querySelector('.page-pager')) {
+    const pager = document.createElement('nav');
+    pager.className = 'page-pager';
+    pager.setAttribute('aria-label', '이전·다음 페이지');
+    const make = (item, dir) => {
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.className = 'pager-' + dir;
+      const small = document.createElement('small');
+      small.textContent = dir === 'prev' ? '← 이전 페이지' : '다음 페이지 →';
+      const strong = document.createElement('strong');
+      strong.textContent = item.name;
+      a.append(small, strong);
+      return a;
+    };
+    const prev = items[at - 1];
+    const next = items[at + 1];
+    if (prev) pager.appendChild(make(prev, 'prev'));
+    else pager.appendChild(document.createElement('span'));
+    if (next) pager.appendChild(make(next, 'next'));
+    main.appendChild(pager);
+  }
+}
+
+// ── 조작부가 화면 아래에 붙어 있을 때, 좁은 화면에서는 재생 단추만 남기고
+//    나머지 설정(문장 고르기·속도·온도·표시)은 '설정' 단추로 펼친다 ──
+{
+  document.querySelectorAll('.controls').forEach((bar) => {
+    const groups = [...bar.querySelectorAll(':scope > .control-group')];
+    const extra = groups.filter((g) => !g.querySelector('.btn-group'));
+    if (!extra.length) return;
+    groups.filter((g) => !extra.includes(g)).forEach((g) => g.classList.add('control-main'));
+    extra.forEach((g) => g.classList.add('control-extra'));
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'btn controls-toggle';
+    toggle.textContent = '설정';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => {
+      const open = bar.classList.toggle('controls-open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '접기' : '설정';
+    });
+    bar.appendChild(toggle);
+  });
+}
+
+// ── 키보드 → : '한 단계씩'(대화의 비밀은 '다음 메시지 보내기')을 누른 것과 같다 ──
+// 발표용 리모컨·키보드로 마우스 없이 넘길 수 있다. 에이전트 페이지는 자체 키 처리가 있어 제외.
+{
+  const stepBtn = document.querySelector('#btn-step, #btn-send');
+  if (stepBtn && !document.querySelector('.ag-controls')) {
+    stepBtn.title = '키보드 → 로도 누를 수 있어요';
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target.closest('input, select, textarea, [contenteditable]')) return;
+      if (stepBtn.disabled) return;
+      e.preventDefault();
+      stepBtn.click();
+    });
+  }
+}
+
+// ── 좁은 화면(패널이 세로로 쌓임)에서 재생할 때, 설명이 뜨는 패널로 화면을 따라 굴린다 ──
+// 재생 단추는 맨 아래에 붙어 있고 신경망·확률 패널은 한참 아래라서, 굴려 주지 않으면
+// 단추를 누르고도 첫 패널만 보게 된다. 에이전트 페이지는 자체 처리가 있어 제외.
+{
+  const tips = document.querySelectorAll('.panel-tip');
+  const bar = document.querySelector('.controls');
+  const narrow = window.matchMedia('(max-width: 1024px)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (tips.length && bar && !bar.classList.contains('ag-controls')) {
+    let started = false;
+    bar.addEventListener('click', (e) => { if (e.target.closest('.btn')) started = true; });
+    const seen = new MutationObserver((list) => {
+      if (!started || !narrow.matches) return;
+      for (const m of list) {
+        const tip = m.target;
+        if (tip.hidden) continue;
+        const panel = tip.closest('.panel');
+        if (panel) panel.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
+      }
+    });
+    tips.forEach((t) => seen.observe(t, { attributes: true, attributeFilter: ['hidden'] }));
+  }
+}
