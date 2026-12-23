@@ -123,12 +123,12 @@
 
 /* ── 평결 카드 ── */
 .twin-verdict {
-  margin-top: 14px;
+  flex: 1 0 100%;                    /* 조작부 맨 윗줄을 통째로 쓴다 */
   background: var(--accent-soft);
   border: 1.5px solid var(--accent-border);
   border-radius: var(--radius);
-  padding: 18px 24px;
-  font-size: 0.97rem;
+  padding: 10px 18px;
+  font-size: 0.95rem;
   text-align: center;
   animation: pop-in 0.35s ease;
 }
@@ -193,6 +193,10 @@
   }
 
   .twin-verdict {
-    padding: 14px 16px;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    max-height: 38vh;
+    overflow-y: auto;
   }
 }
