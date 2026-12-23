@@ -11,6 +11,11 @@
 //   https://artificialanalysis.ai/models/claude-fable-5-2 처럼 모델별 페이지에서 읽는다.
 //   노력 단계별 페이지는 주소 끝에 -low, -medium, -high, -xhigh를 붙인다(붙이지 않으면 최대).
 
+// 2026-12-24 점검 기록(값은 바꾸지 않음):
+// - 가격: Anthropic Pricing 페이지를 다시 읽어 Haiku 5.5 / Sonnet 5.5 / Opus 5.5 / Fable 5.2 / Fable 5.1이 위 표와 같음을 확인.
+//   (같은 페이지에 Opus 5.6 $4/$20, Sonnet 5.6 $2/$10 이 새로 있음)
+// - Artificial Analysis는 지수가 v5.1로 바뀌어 같은 모델 점수가 3~4점 낮게 읽힘(예: Fable 5.2 = 62, 109 tok/s).
+//   v5.0.1 값(아래)과 섞어 쓸 수 없고 노력 단계별 값은 읽지 못해, 한꺼번에 v5.1로 옮길 때까지 그대로 둠.
 export const USD_TO_KRW = 1400; // 원화 어림 환산용. 출처 섹션에 명시된 가정값.
 
 // 출처 섹션과 그래프 설명에 함께 쓰는 기준 정보

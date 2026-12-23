@@ -479,3 +479,11 @@ main {
     scroll-margin-top: 70px;
   }
 }
+
+@media (max-width: 640px) {
+  .page-pager a,
+  .page-pager .pager-next {
+    width: 100%;
+    margin-left: 0;
+  }
+}
