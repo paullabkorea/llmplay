@@ -21,7 +21,7 @@ export function initNetworkView(engine, { canvas, calcCounter, paramLabel }, get
   let calcCount = 0;
 
   paramLabel.textContent =
-    `다이얼(파라미터) ${TOTAL_DIALS}개짜리 모형이에요. 진짜 모델은 수천억 개에서 1조 개 이상!`;
+    `다이얼(파라미터) ${TOTAL_DIALS}개짜리 모형이에요. 진짜 모델은 수십억 개에서 수조 개예요.`;
 
   function resetAngles() {
     angles = [];

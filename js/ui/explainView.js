@@ -23,7 +23,7 @@ const TEXTS = {
   },
   probs: {
     badge: '4단계 · 확률 계산',
-    html: '계산 결과가 나왔어요! <strong>다음에 올 단어 후보</strong>마다 확률이 매겨져요. 온도 슬라이더를 올려 보세요. 1등 막대는 짧아지고 나머지가 길어지면서 <strong>확률이 고르게 퍼져요</strong> (합은 늘 100%!)',
+    html: '<strong>다음에 올 단어 후보</strong>마다 확률이 매겨져요. 온도를 올리면 1등 막대는 짧아지고 <strong>나머지가 길어져요</strong>.',
   },
   sample: {
     badge: '5단계 · 단어 뽑기',
