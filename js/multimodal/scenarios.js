@@ -171,7 +171,7 @@ const photoScenario = {
         drawMosaic(ctx, SIZE, housePatches, COLUMNS);
         drawGrid(ctx, SIZE, COLUMNS, 'rgba(15, 23, 42, 0.25)');
         mid.append(c, label('조각 하나 = 숫자 묶음 하나'), vectors(housePatches),
-          note('이 모형은 조각 64개에 평균 색 3개씩이에요. 실제 모델은 사진을 28~32픽셀짜리 아주 작은 조각 수천 개로 나누고 조각마다 수백 개의 숫자를 만들어요. 그래도 조각보다 작거나 흐린 세부가 사라지는 원리는 같아요.'));
+          note('이 모형은 조각 64개에 평균 색 3개씩이에요. 실제 모델은 조각이 훨씬 작고(Claude는 28×28픽셀), 이렇게 색을 평균 내지도 않아요. 그래도 작거나 흐린 세부는 놓칠 수 있어요.'));
       }
     }
 
@@ -367,7 +367,7 @@ const deliveryScenario = {
     { panel: 'mid', badge: '3단계 · 글의 길', duration: 3000,
       tip: '글은 그냥 <strong>토큰</strong>이 돼요. 잃어버리는 게 없고, 토큰 수도 훨씬 적어요.' },
     { panel: 'right', badge: '4단계 · 답 비교', duration: 4200,
-      tip: '사진으로 받은 쪽은 <strong>헷갈리거나 틀릴 수 있고</strong>, 글로 받은 쪽은 정확해요. 게다가 실제 서비스에서 1000×1000 사진 한 장은 <strong>토큰 약 1,300개</strong>, 이 표를 글로 쓰면 수십 개예요. 사진이 수십 배 느리고 비싸요.' },
+      tip: '사진으로 받은 쪽은 <strong>헷갈리거나 틀릴 수 있고</strong>, 글로 받은 쪽은 정확해요. 게다가 Claude 기준으로 1000×1000 사진 한 장은 <strong>토큰 약 1,300개</strong>, 이 표를 글로 쓰면 수십 개예요. 읽을 양이 수십 배라, API로 쓰면 비용도 그만큼 늘어요.' },
     { panel: 'left', badge: '5단계 · 정리', duration: 3800,
       tip: '같은 정보라면 <strong>글로 주세요</strong>. 표는 텍스트로, 문서는 복사해서 붙여 넣기. 사진은 사진이어야만 할 때(그림·도면·현장 사진)만 쓰세요.' },
   ],
@@ -384,7 +384,7 @@ const deliveryScenario = {
       left.append(label('정리: 같은 정보라면 글로'), checkList([
         { ok: true, text: '표·문서·코드: 복사해서 글로 붙여 넣기' },
         { ok: true, text: '음성: 받아쓴 글을 확인하고 보내기' },
-        { ok: false, text: '글자가 담긴 캡처: 뭉개지고 비싸요' },
+        { ok: false, text: '글자가 담긴 캡처: 뭉개지기 쉽고 읽을 양이 많아요' },
       ], 'mm-diff'));
     }
 
@@ -409,7 +409,7 @@ const deliveryScenario = {
     }
     right.append(lane('A', '사진으로 받은 언어 모델',
       answer('3월 매출은 1,260만 원쯤으로 보여요. 글씨가 작아서 정확하지 않을 수 있어요.', index === 4, speed),
-      checkList([{ ok: false, text: '1,280을 1,260으로 잘못 읽었어요' }, { ok: false, text: '숫자 묶음이 많아 느리고 비싸요' }], 'mm-lost')));
+      checkList([{ ok: false, text: '1,280을 1,260으로 잘못 읽었어요' }, { ok: false, text: '숫자 묶음 64개로 읽을 양이 더 많아요' }], 'mm-lost')));
     right.append(lane('B', '글로 받은 언어 모델',
       answer('3월 매출은 1,280만 원이에요. 1월보다 300만 원 늘었어요.', index === 4, speed),
       checkList([{ ok: true, text: '정확해요. 계산도 맞아요' }], 'mm-diff')));
