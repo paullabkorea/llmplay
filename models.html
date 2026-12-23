@@ -275,10 +275,11 @@
           <button class="concept-btn" type="button" aria-expanded="false">출력은 왜 더 비쌀까</button>
           <div class="concept-pop" hidden>
             <p>
-              입력은 한꺼번에 읽지만, 출력은 <strong>토큰 하나를 뽑을 때마다
-              전체 계산을 다시</strong> 해야 해요(자동 회귀).
+              입력은 여러 토큰을 묶어서 처리할 수 있지만, 출력은 <strong>앞에서 만든 토큰을 보고
+              하나씩 차례로</strong> 만들어야 해요(자동 회귀).
               <a href="index.html">단어 맞히기</a>에서 본 그 반복이에요.
-              계산량이 훨씬 많으니 모든 모델에서 출력 가격이 입력의 <span data-fill="outMult">5배</span>예요.
+              그래서 같은 토큰 수라도 출력 쪽이 계산 장치를 더 오래 붙잡아요.
+              다만 <strong><span data-fill="outMult">5배</span></strong>는 회사가 정한 값이지, 계산이 꼭 5배 든다는 뜻은 아니에요.
             </p>
           </div>
         </div>
