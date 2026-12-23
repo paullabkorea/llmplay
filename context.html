@@ -88,52 +88,51 @@
         </div>
       </div>
 
-      <!-- 상태판: 토큰·집중력 게이지 -->
-      <div class="status-board">
-        <div class="gauge-row">
-          <span class="gauge-name">대화에 쌓인 토큰</span>
-          <div class="gauge-track">
-            <div class="gauge-fill g-ok" id="token-fill"></div>
-            <div class="gauge-marker" aria-hidden="true">
-              <span class="gauge-marker-label">1만부터는 새 창 추천</span>
-            </div>
-          </div>
-          <span class="gauge-value" id="token-label">0토큰</span>
-        </div>
-
-        <div class="gauge-row">
-          <span class="gauge-name">AI의 집중력</span>
-          <div class="gauge-track">
-            <div class="gauge-fill g-ok" id="focus-fill" style="width: 100%"></div>
-          </div>
-          <span class="gauge-value" id="focus-label">100%</span>
-        </div>
-
-        <p class="status-msg s-ok" id="status-msg"></p>
-        <p class="turn-label" id="turn-label"></p>
-      </div>
-
-      <!-- 1만 토큰 경고 배너 -->
-      <div class="warn-banner" id="limit-banner" hidden>
-        <p>
-          <strong>토큰이 1만 개를 넘었어요!</strong>
-          이제 질문 하나를 던질 때마다 책 반 권 분량을 통째로 다시 보내는 셈이에요.
-          느려지고, 비싸지고, AI는 앞부분을 놓치기 시작해요.
-          이럴 땐 <strong>필요한 요약만 들고 새 대화를 시작</strong>하는 게 유리해요.
-        </p>
-        <button id="btn-summary" class="btn btn-primary" type="button">
-          요약만 들고 새 대화 시작 (320토큰)
-        </button>
-      </div>
-
       <!-- 조작부 -->
       <div class="controls">
+        <!-- 1만 토큰 경고 배너: 화면 아래에 붙어 있는 조작부에 가리지 않게 그 안에 둔다 -->
+        <div class="warn-banner" id="limit-banner" hidden>
+          <p>
+            <strong>토큰이 1만 개를 넘었어요!</strong>
+            이제 질문 하나를 던질 때마다 책 반 권 분량을 통째로 다시 보내는 셈이에요.
+            이럴 땐 <strong>필요한 요약만 들고 새 대화를 시작</strong>하는 게 유리해요.
+          </p>
+          <button id="btn-summary" class="btn btn-primary" type="button">
+            요약만 들고 새 대화 시작 (320토큰)
+          </button>
+        </div>
         <div class="control-group">
           <span class="control-label">대화 진행</span>
           <div class="btn-group">
             <button id="btn-send" class="btn btn-primary" type="button">다음 메시지 보내기</button>
             <button id="btn-auto" class="btn" type="button">자동 재생</button>
             <button id="btn-chat-reset" class="btn" type="button">처음부터</button>
+          </div>
+        </div>
+        <!-- 상태판: 토큰·집중력 게이지. 메시지를 보내는 동안 늘 보이게 조작부 오른쪽에 둔다 -->
+        <div class="status-board">
+          <div class="gauge-row">
+            <span class="gauge-name">대화에 쌓인 토큰</span>
+            <div class="gauge-track">
+              <div class="gauge-fill g-ok" id="token-fill"></div>
+              <div class="gauge-marker" aria-hidden="true">
+                <span class="gauge-marker-label">1만부터는 새 창 추천</span>
+              </div>
+            </div>
+            <span class="gauge-value" id="token-label">0토큰</span>
+          </div>
+
+          <div class="gauge-row">
+            <span class="gauge-name">AI의 집중력</span>
+            <div class="gauge-track">
+              <div class="gauge-fill g-ok" id="focus-fill" style="width: 100%"></div>
+            </div>
+            <span class="gauge-value" id="focus-label">100%</span>
+          </div>
+
+          <div class="status-foot">
+            <p class="status-msg s-ok" id="status-msg"></p>
+            <p class="turn-label" id="turn-label"></p>
           </div>
         </div>
       </div>
