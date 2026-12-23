@@ -197,7 +197,7 @@
 
 .steps-line::before {
   content: counter(steps) "줄";
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--text-soft);
 }

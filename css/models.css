@@ -299,7 +299,7 @@
 }
 
 .model-card .speed-badge {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   padding: 2px 10px;
 }
 
@@ -342,7 +342,7 @@
 }
 
 .reco-tag {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: #ffffff;
   background: var(--accent);
@@ -456,7 +456,7 @@
   }
 
   .col-label {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
   }
 
   .sources {

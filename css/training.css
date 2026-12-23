@@ -51,7 +51,7 @@
   border: 1px solid var(--accent-border);
   color: var(--accent-deep);
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 600;
   padding: 2px 12px;
   white-space: nowrap;
@@ -199,7 +199,7 @@
 
 .zoom-hint {
   margin-top: 4px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-soft);
 }
 

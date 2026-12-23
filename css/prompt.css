@@ -207,7 +207,7 @@
 
 .hidden-note-tag {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: #b45309;                      /* amber-700 */
@@ -236,7 +236,7 @@
 
 .ingredient-tag {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: var(--accent-deep);
   background: var(--accent-soft);
@@ -406,7 +406,7 @@
 
 .build-answer-tag {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--accent-deep);

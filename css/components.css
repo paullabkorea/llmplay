@@ -55,7 +55,7 @@
   background: var(--accent);
   color: #ffffff;
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   padding: 3px 12px;
   border-radius: 999px;
   white-space: nowrap;
@@ -403,14 +403,14 @@ select {
 .temp-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   color: var(--text-soft);
 }
 
 .temp-note {
   margin-top: 6px;
   max-width: 230px;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   line-height: 1.45;
   color: var(--text-dim);
 }
@@ -543,7 +543,7 @@ input[type="range"] {
   }
 
   .vector-area {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
   }
 
   .vec-token {

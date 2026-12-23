@@ -158,7 +158,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-dim);
 }
 
@@ -248,7 +248,7 @@
 }
 
 .detail-stat span {
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   color: var(--text-dim);
 }
 
@@ -281,7 +281,7 @@
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent-deep);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -440,7 +440,7 @@
   top: 50%;
   left: 8px;
   transform: translateY(-50%);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);

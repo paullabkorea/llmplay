@@ -61,7 +61,7 @@
 }
 
 .mm-label {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--text-dim);
   letter-spacing: 0.02em;
@@ -180,7 +180,7 @@
 }
 
 .mm-paper-title {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: #92400e;                 /* amber-800 */
   margin-bottom: 4px;
@@ -223,7 +223,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 
@@ -272,7 +272,7 @@
   border-radius: 50%;
   background: var(--track);
   color: var(--text);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 
