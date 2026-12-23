@@ -396,7 +396,7 @@ const deliveryScenario = {
       const ctx = mosaic.getContext('2d');
       drawMosaic(ctx, SIZE, tablePatches, COLUMNS);
       drawGrid(ctx, SIZE, COLUMNS, 'rgba(15, 23, 42, 0.25)');
-      mid.append(lane('A', '눈 모델이 조각 64개로', mosaic, note('숫자 묶음 64개(모형). 실제로는 조각이 훨씬 작지만, 작거나 흐린 글씨가 조각 안에서 뭉개지는 건 같아요.')));
+      mid.append(lane('A', '눈 모델이 조각 64개로', mosaic, note('숫자 묶음 64개(모형). 실제로는 조각이 훨씬 작지만, 작거나 흐린 글씨를 놓칠 수 있는 건 같아요.')));
       if (index >= 3) {
         mid.append(lane('B', '글은 바로 토큰으로', tokens(TABLE_TOKENS), note(`토큰 ${TABLE_TOKENS.length}개. 잃어버린 정보가 없어요.`)));
       }
